@@ -1,0 +1,108 @@
+{
+  "name": "fact_supersession_restate_and_multi_cardinality",
+  "steps": [
+    {
+      "session_id": "s001",
+      "timestamp": "2026-02-01T09:00:00Z",
+      "extraction": {
+        "entities": [],
+        "alias_links": [],
+        "facts": [
+          { "subject": "user", "predicate": "prefers_meeting_time", "object": "morning", "negated": false },
+          { "subject": "user", "predicate": "allergic_to", "object": "peanuts", "negated": false }
+        ]
+      }
+    },
+    {
+      "session_id": "s002",
+      "timestamp": "2026-02-05T09:00:00Z",
+      "extraction": {
+        "entities": [],
+        "alias_links": [],
+        "facts": [
+          { "subject": "user", "predicate": "prefers_meeting_time", "object": "morning", "negated": false },
+          { "subject": "user", "predicate": "allergic_to", "object": "shellfish", "negated": false }
+        ]
+      }
+    },
+    {
+      "session_id": "s003",
+      "timestamp": "2026-02-10T09:00:00Z",
+      "extraction": {
+        "entities": [],
+        "alias_links": [],
+        "facts": [
+          { "subject": "user", "predicate": "prefers_meeting_time", "object": "afternoon", "negated": false }
+        ]
+      }
+    }
+  ],
+  "expected": {
+    "entities": [
+      {
+        "id": "n0",
+        "type": "user",
+        "canonical": "user",
+        "aliases": ["user"],
+        "first_seen": "2026-02-01T09:00:00Z",
+        "last_seen": "2026-02-10T09:00:00Z"
+      }
+    ],
+    "facts": [
+      {
+        "id": "x1",
+        "subject": "n0",
+        "predicate": "prefers_meeting_time",
+        "object": "morning",
+        "cardinality": "single",
+        "status": "superseded",
+        "valid_from": "2026-02-01T09:00:00Z",
+        "valid_to": "2026-02-10T09:00:00Z",
+        "superseded_by": "x4",
+        "source_session": "s001",
+        "last_confirmed": "2026-02-05T09:00:00Z"
+      },
+      {
+        "id": "x2",
+        "subject": "n0",
+        "predicate": "allergic_to",
+        "object": "peanuts",
+        "cardinality": "multi",
+        "status": "current",
+        "valid_from": "2026-02-01T09:00:00Z",
+        "valid_to": null,
+        "superseded_by": null,
+        "source_session": "s001",
+        "last_confirmed": "2026-02-01T09:00:00Z"
+      },
+      {
+        "id": "x3",
+        "subject": "n0",
+        "predicate": "allergic_to",
+        "object": "shellfish",
+        "cardinality": "multi",
+        "status": "current",
+        "valid_from": "2026-02-05T09:00:00Z",
+        "valid_to": null,
+        "superseded_by": null,
+        "source_session": "s002",
+        "last_confirmed": "2026-02-05T09:00:00Z"
+      },
+      {
+        "id": "x4",
+        "subject": "n0",
+        "predicate": "prefers_meeting_time",
+        "object": "afternoon",
+        "cardinality": "single",
+        "status": "current",
+        "valid_from": "2026-02-10T09:00:00Z",
+        "valid_to": null,
+        "superseded_by": null,
+        "source_session": "s003",
+        "last_confirmed": "2026-02-10T09:00:00Z"
+      }
+    ],
+    "merges": [],
+    "redirects": {}
+  }
+}

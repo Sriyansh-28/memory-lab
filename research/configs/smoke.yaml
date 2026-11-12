@@ -1,0 +1,20 @@
+# Cheap end-to-end check. Never publishable.
+name: smoke
+publishable: false
+seeds: [0]
+systems: [none, full_history, episodic_rag, consolidated_graph]
+sim:
+  n_personas: 1
+  n_sessions: 8
+  n_user_attributes: 3
+  n_people: 2
+  attributes_per_person: 1
+  change_fraction: 0.5
+  double_change_fraction: 0.0
+  distractor_fraction: 0.1
+  min_change_gap: 2
+memory:
+  budget_tokens: 1500
+  rag_top_k: 4
+probes:
+  checkpoints: [-1]

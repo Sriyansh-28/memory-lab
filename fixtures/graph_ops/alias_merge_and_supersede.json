@@ -1,0 +1,115 @@
+{
+  "name": "alias_merge_and_fact_repointing",
+  "steps": [
+    {
+      "session_id": "s001",
+      "timestamp": "2026-01-10T10:00:00Z",
+      "extraction": {
+        "entities": [
+          { "ref": "e1", "name": "my sister", "type": "person", "aliases": ["my sister"] }
+        ],
+        "alias_links": [],
+        "facts": [
+          { "subject": "e1", "predicate": "favorite_cuisine", "object": "Thai", "negated": false },
+          { "subject": "user", "predicate": "prefers_meeting_time", "object": "morning", "negated": false }
+        ]
+      }
+    },
+    {
+      "session_id": "s002",
+      "timestamp": "2026-01-12T10:00:00Z",
+      "extraction": {
+        "entities": [
+          { "ref": "e2", "name": "Priya", "type": "person", "aliases": ["Priya", "Pri"] }
+        ],
+        "alias_links": [],
+        "facts": [
+          { "subject": "e2", "predicate": "lives_in", "object": "Toronto", "negated": false }
+        ]
+      }
+    },
+    {
+      "session_id": "s003",
+      "timestamp": "2026-01-15T10:00:00Z",
+      "extraction": {
+        "entities": [],
+        "alias_links": [
+          { "alias": "my sister", "same_as": "Priya" }
+        ],
+        "facts": []
+      }
+    }
+  ],
+  "expected": {
+    "entities": [
+      {
+        "id": "n0",
+        "type": "user",
+        "canonical": "user",
+        "aliases": ["user"],
+        "first_seen": "2026-01-10T10:00:00Z",
+        "last_seen": "2026-01-15T10:00:00Z"
+      },
+      {
+        "id": "n1",
+        "type": "person",
+        "canonical": "Priya",
+        "aliases": ["my sister", "Priya", "Pri"],
+        "first_seen": "2026-01-10T10:00:00Z",
+        "last_seen": "2026-01-15T10:00:00Z"
+      }
+    ],
+    "facts": [
+      {
+        "id": "x1",
+        "subject": "n1",
+        "predicate": "favorite_cuisine",
+        "object": "Thai",
+        "cardinality": "single",
+        "status": "current",
+        "valid_from": "2026-01-10T10:00:00Z",
+        "valid_to": null,
+        "superseded_by": null,
+        "source_session": "s001",
+        "last_confirmed": "2026-01-10T10:00:00Z"
+      },
+      {
+        "id": "x2",
+        "subject": "n0",
+        "predicate": "prefers_meeting_time",
+        "object": "morning",
+        "cardinality": "single",
+        "status": "current",
+        "valid_from": "2026-01-10T10:00:00Z",
+        "valid_to": null,
+        "superseded_by": null,
+        "source_session": "s001",
+        "last_confirmed": "2026-01-10T10:00:00Z"
+      },
+      {
+        "id": "x3",
+        "subject": "n1",
+        "predicate": "lives_in",
+        "object": "Toronto",
+        "cardinality": "single",
+        "status": "current",
+        "valid_from": "2026-01-12T10:00:00Z",
+        "valid_to": null,
+        "superseded_by": null,
+        "source_session": "s002",
+        "last_confirmed": "2026-01-12T10:00:00Z"
+      }
+    ],
+    "merges": [
+      {
+        "from": "n2",
+        "into": "n1",
+        "at": "2026-01-15T10:00:00Z",
+        "reason": "alias_assertion"
+      }
+    ],
+    "redirects": {
+      "n2": "n1"
+    }
+  }
+}

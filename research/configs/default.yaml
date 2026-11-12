@@ -1,0 +1,19 @@
+name: main
+publishable: true
+seeds: [0, 1, 2]
+systems: [none, full_history, episodic_rag, consolidated_graph]
+sim:
+  n_personas: 4
+  n_sessions: 30
+  n_user_attributes: 6
+  n_people: 3
+  attributes_per_person: 2
+  change_fraction: 0.35
+  double_change_fraction: 0.25
+  distractor_fraction: 0.2
+memory:
+  budget_tokens: 4000
+  rag_top_k: 8
+  embedding_model: BAAI/bge-small-en-v1.5
+probes:
+  checkpoints: [-1]   # -1 = after the final session
