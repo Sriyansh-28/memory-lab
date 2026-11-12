@@ -1,0 +1,808 @@
+{
+  "schema_version": 1,
+  "experiment": "main",
+  "run_id": "main_20261112T191824Z",
+  "created_at": "2026-11-12T19:18:24.449955Z",
+  "git_commit": "c33861c",
+  "config": {
+    "name": "main",
+    "publishable": true,
+    "seeds": [
+      0
+    ],
+    "systems": [
+      "none",
+      "full_history",
+      "episodic_rag",
+      "consolidated_graph"
+    ],
+    "sim": {
+      "n_personas": 2,
+      "n_sessions": 30,
+      "n_user_attributes": 6,
+      "n_people": 3,
+      "attributes_per_person": 2,
+      "change_fraction": 0.35,
+      "double_change_fraction": 0.25,
+      "distractor_fraction": 0.2,
+      "min_change_gap": 3,
+      "max_restates_per_version": 2,
+      "turns_min": 6,
+      "turns_max": 10,
+      "start_date": "2026-01-05",
+      "temperature": 0.8,
+      "max_tokens": 2048,
+      "max_realization_attempts": 3
+    },
+    "memory": {
+      "budget_tokens": 4000,
+      "rag_chunk_turns": 4,
+      "rag_chunk_overlap": 1,
+      "rag_top_k": 8,
+      "rag_candidates": 50,
+      "rrf_k": 60,
+      "embedding_model": "BAAI/bge-small-en-v1.5",
+      "graph_include_history": true,
+      "graph_max_facts": 60,
+      "extract_max_tokens": 2048
+    },
+    "probes": {
+      "checkpoints": [
+        -1
+      ]
+    },
+    "answer": {
+      "temperature": 0.0,
+      "max_tokens": 200
+    },
+    "scoring": {
+      "judge_temperature": 0.0,
+      "judge_max_tokens": 300,
+      "judge_sample_size": 50,
+      "judge_sample_seed": 12345
+    }
+  },
+  "models": {
+    "simulator": "gemini/gemini-3.1-flash-lite",
+    "answerer": "gemini/gemini-3.1-flash-lite",
+    "extractor": "gemini/gemini-3.1-flash-lite",
+    "judge": "gemini/gemini-3.1-flash-lite",
+    "embedding": "BAAI/bge-small-en-v1.5"
+  },
+  "seeds": [
+    0
+  ],
+  "n_personas_per_seed": 2,
+  "n_sessions": 30,
+  "memory_budget_tokens": 4000,
+  "systems": [
+    "none",
+    "full_history",
+    "episodic_rag",
+    "consolidated_graph"
+  ],
+  "probe_types": [
+    "current_preference",
+    "changed_preference",
+    "stale_fact_avoidance",
+    "alias_resolution"
+  ],
+  "n_probes": {
+    "current_preference": 16,
+    "changed_preference": 8,
+    "stale_fact_avoidance": 8,
+    "alias_resolution": 8,
+    "all": 40
+  },
+  "excluded_probes": {
+    "count": 4,
+    "reasons": {
+      "no_unmentioned_bridged_alias": 4
+    }
+  },
+  "metrics": [
+    {
+      "system": "none",
+      "probe_type": "current_preference",
+      "mean": 0.0,
+      "std": 0.0,
+      "per_seed": [
+        0.0
+      ],
+      "n_seeds": 1,
+      "n_probes": 16
+    },
+    {
+      "system": "none",
+      "probe_type": "changed_preference",
+      "mean": 0.0,
+      "std": 0.0,
+      "per_seed": [
+        0.0
+      ],
+      "n_seeds": 1,
+      "n_probes": 8
+    },
+    {
+      "system": "none",
+      "probe_type": "stale_fact_avoidance",
+      "mean": 0.0,
+      "std": 0.0,
+      "per_seed": [
+        0.0
+      ],
+      "n_seeds": 1,
+      "n_probes": 8
+    },
+    {
+      "system": "none",
+      "probe_type": "alias_resolution",
+      "mean": 0.0,
+      "std": 0.0,
+      "per_seed": [
+        0.0
+      ],
+      "n_seeds": 1,
+      "n_probes": 8
+    },
+    {
+      "system": "none",
+      "probe_type": "all",
+      "mean": 0.0,
+      "std": 0.0,
+      "per_seed": [
+        0.0
+      ],
+      "n_seeds": 1,
+      "n_probes": 40
+    },
+    {
+      "system": "full_history",
+      "probe_type": "current_preference",
+      "mean": 0.375,
+      "std": 0.0,
+      "per_seed": [
+        0.375
+      ],
+      "n_seeds": 1,
+      "n_probes": 16
+    },
+    {
+      "system": "full_history",
+      "probe_type": "changed_preference",
+      "mean": 0.875,
+      "std": 0.0,
+      "per_seed": [
+        0.875
+      ],
+      "n_seeds": 1,
+      "n_probes": 8
+    },
+    {
+      "system": "full_history",
+      "probe_type": "stale_fact_avoidance",
+      "mean": 1.0,
+      "std": 0.0,
+      "per_seed": [
+        1.0
+      ],
+      "n_seeds": 1,
+      "n_probes": 8
+    },
+    {
+      "system": "full_history",
+      "probe_type": "alias_resolution",
+      "mean": 0.625,
+      "std": 0.0,
+      "per_seed": [
+        0.625
+      ],
+      "n_seeds": 1,
+      "n_probes": 8
+    },
+    {
+      "system": "full_history",
+      "probe_type": "all",
+      "mean": 0.65,
+      "std": 0.0,
+      "per_seed": [
+        0.65
+      ],
+      "n_seeds": 1,
+      "n_probes": 40
+    },
+    {
+      "system": "episodic_rag",
+      "probe_type": "current_preference",
+      "mean": 0.9375,
+      "std": 0.0,
+      "per_seed": [
+        0.9375
+      ],
+      "n_seeds": 1,
+      "n_probes": 16
+    },
+    {
+      "system": "episodic_rag",
+      "probe_type": "changed_preference",
+      "mean": 0.875,
+      "std": 0.0,
+      "per_seed": [
+        0.875
+      ],
+      "n_seeds": 1,
+      "n_probes": 8
+    },
+    {
+      "system": "episodic_rag",
+      "probe_type": "stale_fact_avoidance",
+      "mean": 0.75,
+      "std": 0.0,
+      "per_seed": [
+        0.75
+      ],
+      "n_seeds": 1,
+      "n_probes": 8
+    },
+    {
+      "system": "episodic_rag",
+      "probe_type": "alias_resolution",
+      "mean": 0.375,
+      "std": 0.0,
+      "per_seed": [
+        0.375
+      ],
+      "n_seeds": 1,
+      "n_probes": 8
+    },
+    {
+      "system": "episodic_rag",
+      "probe_type": "all",
+      "mean": 0.775,
+      "std": 0.0,
+      "per_seed": [
+        0.775
+      ],
+      "n_seeds": 1,
+      "n_probes": 40
+    },
+    {
+      "system": "consolidated_graph",
+      "probe_type": "current_preference",
+      "mean": 0.875,
+      "std": 0.0,
+      "per_seed": [
+        0.875
+      ],
+      "n_seeds": 1,
+      "n_probes": 16
+    },
+    {
+      "system": "consolidated_graph",
+      "probe_type": "changed_preference",
+      "mean": 1.0,
+      "std": 0.0,
+      "per_seed": [
+        1.0
+      ],
+      "n_seeds": 1,
+      "n_probes": 8
+    },
+    {
+      "system": "consolidated_graph",
+      "probe_type": "stale_fact_avoidance",
+      "mean": 1.0,
+      "std": 0.0,
+      "per_seed": [
+        1.0
+      ],
+      "n_seeds": 1,
+      "n_probes": 8
+    },
+    {
+      "system": "consolidated_graph",
+      "probe_type": "alias_resolution",
+      "mean": 0.875,
+      "std": 0.0,
+      "per_seed": [
+        0.875
+      ],
+      "n_seeds": 1,
+      "n_probes": 8
+    },
+    {
+      "system": "consolidated_graph",
+      "probe_type": "all",
+      "mean": 0.925,
+      "std": 0.0,
+      "per_seed": [
+        0.925
+      ],
+      "n_seeds": 1,
+      "n_probes": 40
+    }
+  ],
+  "significance": [
+    {
+      "probe_type": "current_preference",
+      "system_a": "none",
+      "system_b": "full_history",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 0.375,
+      "statistic": 0.0,
+      "p_value": 0.157299,
+      "p_holm": 0.943794,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "current_preference",
+      "system_a": "none",
+      "system_b": "episodic_rag",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 0.9375,
+      "statistic": 0.0,
+      "p_value": 0.179712,
+      "p_holm": 0.943794,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "current_preference",
+      "system_a": "none",
+      "system_b": "consolidated_graph",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 0.875,
+      "statistic": 0.0,
+      "p_value": 0.157299,
+      "p_holm": 0.943794,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "current_preference",
+      "system_a": "full_history",
+      "system_b": "episodic_rag",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 0.5625,
+      "statistic": 0.0,
+      "p_value": 0.179712,
+      "p_holm": 0.943794,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "current_preference",
+      "system_a": "full_history",
+      "system_b": "consolidated_graph",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 0.5,
+      "statistic": 0.0,
+      "p_value": 0.157299,
+      "p_holm": 0.943794,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "current_preference",
+      "system_a": "episodic_rag",
+      "system_b": "consolidated_graph",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 1,
+      "underpowered": true,
+      "mean_diff": -0.0625,
+      "statistic": 0.0,
+      "p_value": 0.317311,
+      "p_holm": 0.943794,
+      "rank_biserial": -1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "changed_preference",
+      "system_a": "none",
+      "system_b": "full_history",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 0.875,
+      "statistic": 0.0,
+      "p_value": 0.179712,
+      "p_holm": 0.943794,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "changed_preference",
+      "system_a": "none",
+      "system_b": "episodic_rag",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 0.875,
+      "statistic": 0.0,
+      "p_value": 0.179712,
+      "p_holm": 0.943794,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "changed_preference",
+      "system_a": "none",
+      "system_b": "consolidated_graph",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 1.0,
+      "statistic": 0.0,
+      "p_value": 0.157299,
+      "p_holm": 0.943794,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "changed_preference",
+      "system_a": "full_history",
+      "system_b": "episodic_rag",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 0.0,
+      "statistic": 1.5,
+      "p_value": 1.0,
+      "p_holm": 1.0,
+      "rank_biserial": 0.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "changed_preference",
+      "system_a": "full_history",
+      "system_b": "consolidated_graph",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 1,
+      "underpowered": true,
+      "mean_diff": 0.125,
+      "statistic": 0.0,
+      "p_value": 0.317311,
+      "p_holm": 0.951933,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "changed_preference",
+      "system_a": "episodic_rag",
+      "system_b": "consolidated_graph",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 1,
+      "underpowered": true,
+      "mean_diff": 0.125,
+      "statistic": 0.0,
+      "p_value": 0.317311,
+      "p_holm": 0.951933,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "stale_fact_avoidance",
+      "system_a": "none",
+      "system_b": "full_history",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 1.0,
+      "statistic": 0.0,
+      "p_value": 0.157299,
+      "p_holm": 0.943794,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "stale_fact_avoidance",
+      "system_a": "none",
+      "system_b": "episodic_rag",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 0.75,
+      "statistic": 0.0,
+      "p_value": 0.157299,
+      "p_holm": 0.943794,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "stale_fact_avoidance",
+      "system_a": "none",
+      "system_b": "consolidated_graph",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 1.0,
+      "statistic": 0.0,
+      "p_value": 0.157299,
+      "p_holm": 0.943794,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "stale_fact_avoidance",
+      "system_a": "full_history",
+      "system_b": "episodic_rag",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": -0.25,
+      "statistic": 0.0,
+      "p_value": 0.157299,
+      "p_holm": 0.943794,
+      "rank_biserial": -1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "stale_fact_avoidance",
+      "system_a": "full_history",
+      "system_b": "consolidated_graph",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 0,
+      "underpowered": true,
+      "mean_diff": 0.0,
+      "statistic": 0.0,
+      "p_value": 1.0,
+      "p_holm": 1.0,
+      "rank_biserial": 0.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "stale_fact_avoidance",
+      "system_a": "episodic_rag",
+      "system_b": "consolidated_graph",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 0.25,
+      "statistic": 0.0,
+      "p_value": 0.157299,
+      "p_holm": 0.943794,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "alias_resolution",
+      "system_a": "none",
+      "system_b": "full_history",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 0.6333,
+      "statistic": 0.0,
+      "p_value": 0.179712,
+      "p_holm": 1.0,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "alias_resolution",
+      "system_a": "none",
+      "system_b": "episodic_rag",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 0.3667,
+      "statistic": 0.0,
+      "p_value": 0.179712,
+      "p_holm": 1.0,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "alias_resolution",
+      "system_a": "none",
+      "system_b": "consolidated_graph",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 0.9,
+      "statistic": 0.0,
+      "p_value": 0.179712,
+      "p_holm": 1.0,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "alias_resolution",
+      "system_a": "full_history",
+      "system_b": "episodic_rag",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": -0.2667,
+      "statistic": 0.0,
+      "p_value": 0.179712,
+      "p_holm": 1.0,
+      "rank_biserial": -1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "alias_resolution",
+      "system_a": "full_history",
+      "system_b": "consolidated_graph",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 0.2667,
+      "statistic": 0.0,
+      "p_value": 0.179712,
+      "p_holm": 1.0,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "alias_resolution",
+      "system_a": "episodic_rag",
+      "system_b": "consolidated_graph",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 0.5333,
+      "statistic": 0.0,
+      "p_value": 0.179712,
+      "p_holm": 1.0,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "all",
+      "system_a": "none",
+      "system_b": "full_history",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 0.6491,
+      "statistic": 0.0,
+      "p_value": 0.179712,
+      "p_holm": 1.0,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "all",
+      "system_a": "none",
+      "system_b": "episodic_rag",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 0.7757,
+      "statistic": 0.0,
+      "p_value": 0.179712,
+      "p_holm": 1.0,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "all",
+      "system_a": "none",
+      "system_b": "consolidated_graph",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 0.9261,
+      "statistic": 0.0,
+      "p_value": 0.179712,
+      "p_holm": 1.0,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "all",
+      "system_a": "full_history",
+      "system_b": "episodic_rag",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 0.1266,
+      "statistic": 0.0,
+      "p_value": 0.179712,
+      "p_holm": 1.0,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "all",
+      "system_a": "full_history",
+      "system_b": "consolidated_graph",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 0.2769,
+      "statistic": 0.0,
+      "p_value": 0.179712,
+      "p_holm": 1.0,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    },
+    {
+      "probe_type": "all",
+      "system_a": "episodic_rag",
+      "system_b": "consolidated_graph",
+      "unit": "seed_x_persona",
+      "n_pairs": 2,
+      "n_nonzero": 2,
+      "underpowered": true,
+      "mean_diff": 0.1504,
+      "statistic": 0.0,
+      "p_value": 0.179712,
+      "p_holm": 1.0,
+      "rank_biserial": 1.0,
+      "zero_method": "pratt"
+    }
+  ],
+  "scoring": {
+    "total_evaluations": 160,
+    "deterministic_count": 153,
+    "judge_count": 7,
+    "deterministic_share": 0.9563,
+    "judge_share": 0.0437,
+    "judge_sample_size": 7,
+    "judge_agreement": null
+  },
+  "usage": {
+    "calls": {
+      "ANSWER": 160,
+      "JUDGE": 7,
+      "EXTRACT": 60
+    },
+    "cache_hits": {
+      "ANSWER": 160,
+      "JUDGE": 7,
+      "EXTRACT": 60
+    },
+    "prompt_tokens": {
+      "ANSWER": 250006,
+      "JUDGE": 2759,
+      "EXTRACT": 46564
+    },
+    "completion_tokens": {
+      "ANSWER": 1733,
+      "JUDGE": 254,
+      "EXTRACT": 7304
+    }
+  }
+}

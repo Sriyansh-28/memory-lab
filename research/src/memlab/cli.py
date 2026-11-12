@@ -10,6 +10,7 @@ memlab report --summary <results_json>
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import typer
@@ -27,6 +28,21 @@ def _default_repo_root() -> Path:
     return Path(__file__).resolve().parents[3]
 
 
+def _load_dotenv_if_present(repo_root: Path) -> None:
+    for candidate in (repo_root / ".env", repo_root / "research" / ".env"):
+        if not candidate.exists():
+            continue
+        for raw_line in candidate.read_text(encoding="utf-8-sig").splitlines():
+            line = raw_line.strip().lstrip("\ufeff")
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            key = k.strip().lstrip("\ufeff")
+            val = v.strip().strip('"').strip("'").strip("<").strip(">")
+            if key and val:
+                os.environ[key] = val
+
+
 @app.command("simulate")
 def cmd_simulate(
     config: Path = typer.Option(..., "--config", "-c", exists=True, help="Path to YAML config"),
@@ -34,6 +50,7 @@ def cmd_simulate(
 ) -> None:
     """Generate personas, timelines, and simulated conversation sessions."""
     root = repo_root or _default_repo_root()
+    _load_dotenv_if_present(root)
     cfg = load_config(config)
     cache_dir = root / "research" / ".cache" / "llm"
     data_dir = root / "research" / "data" / "generated" / cfg.name
@@ -65,6 +82,7 @@ def cmd_run(
 ) -> None:
     """Run the full harness (simulate -> ingest -> retrieve -> answer -> score -> stats)."""
     root = repo_root or _default_repo_root()
+    _load_dotenv_if_present(root)
     cfg = load_config(config)
     summary, out_path = run_experiment(cfg, repo_root=root, publish=publish)
     typer.echo(f"Wrote summary ({summary['experiment']}, run_id={summary['run_id']}) -> {out_path}")

@@ -24,7 +24,7 @@ interface ProviderConfig {
 }
 
 const DEFAULT_MODELS: Record<string, string> = {
-  gemini: "gemini-2.0-flash",
+  gemini: "gemini-3.5-flash",
   groq: "llama-3.3-70b-versatile",
   openrouter: "openai/gpt-4o-mini",
   openai_compatible: "local-model",

@@ -73,6 +73,7 @@ class TrackedLLM:
 
     def complete(self, messages: list[Message], **kw: Any) -> LLMResponse:
         resp = self.inner.complete(messages, **kw)
+        self.model = self.inner.model
         self.tracker.record(self.role, resp)
         return resp
 

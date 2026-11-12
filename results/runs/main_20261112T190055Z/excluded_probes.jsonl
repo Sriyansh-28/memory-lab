@@ -1,0 +1,4 @@
+{"persona_id": "s0_p0", "chain_id": "e1:allergy:alias", "asked_after_session": 30, "reason": "no_unmentioned_bridged_alias"}
+{"persona_id": "s0_p0", "chain_id": "e1:hobby:alias", "asked_after_session": 30, "reason": "no_unmentioned_bridged_alias"}
+{"persona_id": "s0_p0", "chain_id": "e3:cuisine:alias", "asked_after_session": 30, "reason": "no_unmentioned_bridged_alias"}
+{"persona_id": "s0_p1", "chain_id": "e3:job:alias", "asked_after_session": 30, "reason": "no_unmentioned_bridged_alias"}

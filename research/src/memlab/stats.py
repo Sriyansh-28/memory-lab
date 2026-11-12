@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+import math
 from itertools import combinations
 from typing import Any
 
 import numpy as np
-from scipy.stats import wilcoxon
 
 from memlab.config import PROBE_TYPES
 from memlab.scoring.judge import ScoreRecord
@@ -79,7 +79,6 @@ def _rank_biserial(diffs: np.ndarray) -> float:
     if len(nonzero) == 0:
         return 0.0
     abs_d = np.abs(nonzero)
-    # Average ranks for ties (1-based)
     order = np.argsort(abs_d)
     ranks = np.empty_like(abs_d, dtype=np.float64)
     i = 0
@@ -98,6 +97,52 @@ def _rank_biserial(diffs: np.ndarray) -> float:
     return round((w_pos - w_neg) / total, 4) if total > 0 else 0.0
 
 
+def _wilcoxon_pratt_two_sided(diffs: np.ndarray) -> tuple[float, float]:
+    """Paired Wilcoxon signed-rank test with Pratt (1959) zero handling and tie correction.
+    Implemented in pure numpy + math.erfc so scipy's 300 MB DLL tree does not need to be loaded.
+    """
+    n = len(diffs)
+    abs_d = np.abs(diffs)
+    zero_mask = abs_d <= 1e-12
+    n_zero = int(np.sum(zero_mask))
+    if n < 2 or n_zero == n:
+        return 0.0, 1.0
+
+    # Pratt method: rank all |diffs| (including zeros), then zero out the ranks of exact zeros
+    order = np.argsort(abs_d)
+    ranks = np.zeros(n, dtype=np.float64)
+    tie_counts: list[int] = []
+    i = 0
+    while i < n:
+        j = i
+        while j + 1 < n and abs(abs_d[order[j + 1]] - abs_d[order[i]]) <= 1e-12:
+            j += 1
+        avg_rank = 0.5 * (i + 1 + j + 1)
+        is_zero_group = abs_d[order[i]] <= 1e-12
+        for k in range(i, j + 1):
+            ranks[order[k]] = 0.0 if is_zero_group else avg_rank
+        if not is_zero_group and (j - i + 1) > 1:
+            tie_counts.append(j - i + 1)
+        i = j + 1
+
+    w_pos = float(np.sum(ranks[diffs > 1e-12]))
+    w_neg = float(np.sum(ranks[diffs < -1e-12]))
+    stat = min(w_pos, w_neg)
+
+    mean_w = (n * (n + 1) - n_zero * (n_zero + 1)) / 4.0
+    tie_term = 0.5 * sum(t * (t * t - 1) for t in tie_counts)
+    var_w = (
+        n * (n + 1) * (2 * n + 1)
+        - n_zero * (n_zero + 1) * (2 * n_zero + 1)
+        - tie_term
+    ) / 24.0
+    if var_w <= 0.0:
+        return round(stat, 4), 1.0
+    z = abs(stat - mean_w) / math.sqrt(var_w)
+    p = min(1.0, max(0.0, math.erfc(z / math.sqrt(2.0))))
+    return round(stat, 4), round(p, 6)
+
+
 def compute_significance(
     scores: list[ScoreRecord],
     *,
@@ -110,7 +155,6 @@ def compute_significance(
     raw_rows: list[dict[str, Any]] = []
 
     for ptype in buckets:
-        # Build unit -> system -> accuracy map
         unit_acc: dict[tuple[int, str], dict[str, float]] = {}
         for u in units:
             seed, pid = u
@@ -144,15 +188,7 @@ def compute_significance(
             n_nonzero = int(np.sum(np.abs(diffs) > 1e-12))
             mean_diff = round(float(np.mean(diffs)), 4) if n_pairs else 0.0
 
-            if n_pairs < 2 or n_nonzero == 0:
-                stat_val, p_val = 0.0, 1.0
-            else:
-                try:
-                    res = wilcoxon(diffs, zero_method="pratt", alternative="two-sided")
-                    stat_val = round(float(res.statistic), 4)
-                    p_val = round(float(res.pvalue), 6) if not np.isnan(res.pvalue) else 1.0
-                except ValueError:
-                    stat_val, p_val = 0.0, 1.0
+            stat_val, p_val = _wilcoxon_pratt_two_sided(diffs)
 
             raw_rows.append(
                 {
@@ -172,7 +208,6 @@ def compute_significance(
                 }
             )
 
-    # Apply Holm correction within each probe_type family
     for ptype in buckets:
         idxs = [i for i, r in enumerate(raw_rows) if r["probe_type"] == ptype]
         adj = holm_adjust([raw_rows[i]["p_value"] for i in idxs])

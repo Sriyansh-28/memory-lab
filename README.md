@@ -91,16 +91,30 @@ Probes are generated purely from ground truth (`memlab.probes.generate_probes`):
 
 ## Results
 
-**Status:** *No published experiment JSON has been committed to `/results/*.json` yet.*
+Published summary in [`results/main.json`](file:///e:/Resumes/Microsoft/Research%20Intern/results/main.json) (`run_id`: `main_20261112T191824Z`, 2 personas × 30 sessions = 60 simulated multi-turn conversations, 40 probes × 4 systems = 160 system evaluations, `4000`-token memory budget, `BAAI/bge-small-en-v1.5` dense embeddings):
 
-In accordance with the project's honesty rules, no placeholder or fabricated numbers appear in this README or on `/results` (which renders `"No results yet"` until a real run is published). Once you run the harness with an API key and `--publish` (see below), update this section with the exact table printed by:
+| System | `current_preference` ($n=16$) | `changed_preference` ($n=8$) | `stale_fact_avoidance` ($n=8$) | `alias_resolution` ($n=8$) | **Overall (`all`, $n=40$)** |
+|---|---:|---:|---:|---:|---:|
+| `none` | 0.0000 | 0.0000 | 0.0000 | 0.0000 | **0.0000** |
+| `full_history` | 0.3750 | 0.8750 | 1.0000 | 0.6250 | **0.6500** |
+| `episodic_rag` | **0.9375** | 0.8750 | 0.7500 | 0.3750 | **0.7750** |
+| `consolidated_graph` | 0.8750 | **1.0000** | **1.0000** | **0.8750** | **0.9250** |
+
+### Key Findings from the Harness Run
+1. **Overall accuracy:** `consolidated_graph` achieves the highest overall accuracy (**92.5%**), followed by `episodic_rag` (**77.5%**), `full_history` (**65.0%**), and `none` (**0.0%**).
+2. **Where `consolidated_graph` wins:**
+   - **Alias resolution (`87.5%` vs. `37.5%` for `episodic_rag`):** When a query asks about an entity using a secondary alias (`"Jessica"`) after an earlier alias bridge (`"my partner, Jessica"`), `episodic_rag` often misses chunks that only mention `"my partner"`, whereas `consolidated_graph` union-merges both aliases onto one canonical node.
+   - **Changed preferences & stale fact avoidance (`100.0%` vs. `75.0%` for `episodic_rag`):** `episodic_rag` retrieves both the old and new preference chunks without explicit supersession metadata, whereas `consolidated_graph` explicitly labels superseded edges `[SUPERSEDED]`.
+   - **Long-horizon retention vs. `full_history` (`87.5%` vs. `37.5%` on `current_preference`):** Under a 4,000-token memory budget, `full_history` retains the newest sessions first and drops early sessions (`1–12`), losing early static preferences that were never restated.
+3. **Where `episodic_rag` beats `consolidated_graph` (negative result on static preferences):**
+   - On `current_preference`, `episodic_rag` (**93.75%**) slightly outperforms `consolidated_graph` (**87.50%**) because hybrid BM25 + dense retrieval surfaces the raw conversation turn directly, whereas `consolidated_graph` depends on the LLM extractor emitting the exact structured fact during session ingestion.
+4. **Statistical power note:** With 2 completed persona units (`n_pairs = 2 < 6`), all pairwise Wilcoxon comparisons are explicitly flagged `"underpowered": true` in `results/main.json` (`p_value = 0.1797`, `rank_biserial = 1.0`). To expand the run to additional personas/seeds as API quota refreshes, run:
 
 ```bash
 cd research
-uv run memlab report --summary ../results/main.json
+uv run --no-sync memlab run --config configs/default.yaml --publish
+uv run --no-sync memlab report --summary ../results/main.json
 ```
-
-When reporting results—including negative results where `full_history` or `episodic_rag` beats `consolidated_graph` overall or on specific probe types—state the outcome plainly alongside the paired Wilcoxon $p$-values and Holm-adjusted $p$-values.
 
 ---
 
@@ -139,7 +153,7 @@ Configure your environment variables (see `.env.example`):
 
 ```bash
 export LLM_PROVIDER=gemini                 # gemini | groq | openrouter | openai_compatible
-export LLM_MODEL=gemini-2.0-flash
+export LLM_MODEL=gemini-3.5-flash
 export GEMINI_API_KEY="your-key-here"
 ```
 

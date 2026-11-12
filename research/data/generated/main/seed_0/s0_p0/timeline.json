@@ -1,0 +1,779 @@
+{
+  "schema_version": 1,
+  "persona_id": "s0_p0",
+  "seed": 0,
+  "sessions": [
+    {
+      "persona_id": "s0_p0",
+      "session": 1,
+      "timestamp": "2026-01-08T14:15:00Z",
+      "events": [
+        {
+          "type": "introduce",
+          "event_id": "s0_p0_s01_e0",
+          "fact_id": "f01",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": null,
+          "alias_used": null,
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        }
+      ],
+      "filler_topics": [
+        "fixing a slow laptop"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 2,
+      "timestamp": "2026-01-10T10:15:00Z",
+      "events": [
+        {
+          "type": "introduce",
+          "event_id": "s0_p0_s02_e0",
+          "fact_id": "f09",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e1",
+          "alias_used": "Theo",
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        },
+        {
+          "type": "introduce",
+          "event_id": "s0_p0_s02_e1",
+          "fact_id": "f17",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e3",
+          "alias_used": "my partner",
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        },
+        {
+          "type": "alias_bridge",
+          "event_id": "s0_p0_s02_e2",
+          "fact_id": null,
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e3",
+          "alias_used": null,
+          "antecedent_alias": null,
+          "bridge_aliases": [
+            "my partner",
+            "Jessica"
+          ]
+        }
+      ],
+      "filler_topics": [
+        "how to remove a coffee stain"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 3,
+      "timestamp": "2026-01-13T12:00:00Z",
+      "events": [],
+      "filler_topics": [
+        "writing a thank-you note",
+        "brainstorming names for a team project"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 4,
+      "timestamp": "2026-01-17T16:00:00Z",
+      "events": [],
+      "filler_topics": [
+        "a summary of a podcast episode",
+        "tips for a job interview"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 5,
+      "timestamp": "2026-01-20T12:00:00Z",
+      "events": [
+        {
+          "type": "introduce",
+          "event_id": "s0_p0_s05_e0",
+          "fact_id": "f05",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": null,
+          "alias_used": null,
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        },
+        {
+          "type": "introduce",
+          "event_id": "s0_p0_s05_e1",
+          "fact_id": "f10",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e1",
+          "alias_used": "he",
+          "antecedent_alias": "my brother",
+          "bridge_aliases": []
+        }
+      ],
+      "filler_topics": [
+        "how to remove a coffee stain"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 6,
+      "timestamp": "2026-01-23T19:00:00Z",
+      "events": [
+        {
+          "type": "introduce",
+          "event_id": "s0_p0_s06_e0",
+          "fact_id": "f06",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": null,
+          "alias_used": null,
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        },
+        {
+          "type": "introduce",
+          "event_id": "s0_p0_s06_e1",
+          "fact_id": "f08",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": null,
+          "alias_used": null,
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        },
+        {
+          "type": "restate",
+          "event_id": "s0_p0_s06_e2",
+          "fact_id": "f09",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e1",
+          "alias_used": "my brother",
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        },
+        {
+          "type": "restate",
+          "event_id": "s0_p0_s06_e3",
+          "fact_id": "f10",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e1",
+          "alias_used": "Theodore",
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        }
+      ],
+      "filler_topics": [
+        "writing a thank-you note"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 7,
+      "timestamp": "2026-01-25T19:15:00Z",
+      "events": [
+        {
+          "type": "restate",
+          "event_id": "s0_p0_s07_e0",
+          "fact_id": "f05",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": null,
+          "alias_used": null,
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        },
+        {
+          "type": "restate",
+          "event_id": "s0_p0_s07_e1",
+          "fact_id": "f09",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e1",
+          "alias_used": "Theodore",
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        }
+      ],
+      "filler_topics": [
+        "drafting a polite email to decline an invitation"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 8,
+      "timestamp": "2026-01-29T15:30:00Z",
+      "events": [],
+      "filler_topics": [
+        "planning a budget spreadsheet",
+        "drafting a polite email to decline an invitation"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 9,
+      "timestamp": "2026-01-30T18:00:00Z",
+      "events": [
+        {
+          "type": "introduce",
+          "event_id": "s0_p0_s09_e0",
+          "fact_id": "f07",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": null,
+          "alias_used": null,
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        }
+      ],
+      "filler_topics": [
+        "how to remove a coffee stain"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 10,
+      "timestamp": "2026-01-31T20:00:00Z",
+      "events": [
+        {
+          "type": "introduce",
+          "event_id": "s0_p0_s10_e0",
+          "fact_id": "f11",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e2",
+          "alias_used": "my colleague",
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        },
+        {
+          "type": "alias_bridge",
+          "event_id": "s0_p0_s10_e1",
+          "fact_id": null,
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e1",
+          "alias_used": null,
+          "antecedent_alias": null,
+          "bridge_aliases": [
+            "my brother",
+            "Theo"
+          ]
+        },
+        {
+          "type": "alias_bridge",
+          "event_id": "s0_p0_s10_e2",
+          "fact_id": null,
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e2",
+          "alias_used": null,
+          "antecedent_alias": null,
+          "bridge_aliases": [
+            "Priya",
+            "my colleague"
+          ]
+        }
+      ],
+      "filler_topics": [
+        "getting better sleep"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 11,
+      "timestamp": "2026-02-03T16:00:00Z",
+      "events": [
+        {
+          "type": "introduce",
+          "event_id": "s0_p0_s11_e0",
+          "fact_id": "f13",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e2",
+          "alias_used": "Priya",
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        },
+        {
+          "type": "introduce",
+          "event_id": "s0_p0_s11_e1",
+          "fact_id": "f15",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e3",
+          "alias_used": "my partner",
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        },
+        {
+          "type": "alias_bridge",
+          "event_id": "s0_p0_s11_e2",
+          "fact_id": null,
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e2",
+          "alias_used": null,
+          "antecedent_alias": null,
+          "bridge_aliases": [
+            "my coworker",
+            "Pri"
+          ]
+        }
+      ],
+      "filler_topics": [
+        "brainstorming names for a team project"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 12,
+      "timestamp": "2026-02-06T11:15:00Z",
+      "events": [
+        {
+          "type": "restate",
+          "event_id": "s0_p0_s12_e0",
+          "fact_id": "f10",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e1",
+          "alias_used": "Theo",
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        }
+      ],
+      "filler_topics": [
+        "tips for a job interview"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 13,
+      "timestamp": "2026-02-09T18:45:00Z",
+      "events": [
+        {
+          "type": "restate",
+          "event_id": "s0_p0_s13_e0",
+          "fact_id": "f08",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": null,
+          "alias_used": null,
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        },
+        {
+          "type": "restate",
+          "event_id": "s0_p0_s13_e1",
+          "fact_id": "f13",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e2",
+          "alias_used": "Priya",
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        }
+      ],
+      "filler_topics": [
+        "tips for a job interview"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 14,
+      "timestamp": "2026-02-12T19:00:00Z",
+      "events": [
+        {
+          "type": "introduce",
+          "event_id": "s0_p0_s14_e0",
+          "fact_id": "f04",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": null,
+          "alias_used": null,
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        },
+        {
+          "type": "restate",
+          "event_id": "s0_p0_s14_e1",
+          "fact_id": "f05",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": null,
+          "alias_used": null,
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        }
+      ],
+      "filler_topics": [
+        "how to remove a coffee stain"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 15,
+      "timestamp": "2026-02-14T16:00:00Z",
+      "events": [
+        {
+          "type": "restate",
+          "event_id": "s0_p0_s15_e0",
+          "fact_id": "f04",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": null,
+          "alias_used": null,
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        },
+        {
+          "type": "restate",
+          "event_id": "s0_p0_s15_e1",
+          "fact_id": "f13",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e2",
+          "alias_used": "my coworker",
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        },
+        {
+          "type": "alias_bridge",
+          "event_id": "s0_p0_s15_e2",
+          "fact_id": null,
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e1",
+          "alias_used": null,
+          "antecedent_alias": null,
+          "bridge_aliases": [
+            "Theodore",
+            "my brother"
+          ]
+        }
+      ],
+      "filler_topics": [
+        "a book recommendation for a long flight"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 16,
+      "timestamp": "2026-02-16T19:45:00Z",
+      "events": [],
+      "filler_topics": [
+        "unit conversion for a recipe",
+        "a recipe for leftover rice"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 17,
+      "timestamp": "2026-02-20T21:30:00Z",
+      "events": [],
+      "filler_topics": [
+        "getting better sleep",
+        "planning a budget spreadsheet"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 18,
+      "timestamp": "2026-02-21T12:30:00Z",
+      "events": [],
+      "filler_topics": [
+        "comparing two phone plans",
+        "a short poem for a coworker's farewell card"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 19,
+      "timestamp": "2026-02-22T21:15:00Z",
+      "events": [
+        {
+          "type": "restate",
+          "event_id": "s0_p0_s19_e0",
+          "fact_id": "f11",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e2",
+          "alias_used": "she",
+          "antecedent_alias": "my colleague",
+          "bridge_aliases": []
+        },
+        {
+          "type": "restate",
+          "event_id": "s0_p0_s19_e1",
+          "fact_id": "f11",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e2",
+          "alias_used": "she",
+          "antecedent_alias": "my colleague",
+          "bridge_aliases": []
+        },
+        {
+          "type": "alias_bridge",
+          "event_id": "s0_p0_s19_e2",
+          "fact_id": null,
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e2",
+          "alias_used": null,
+          "antecedent_alias": null,
+          "bridge_aliases": [
+            "my colleague",
+            "my coworker"
+          ]
+        }
+      ],
+      "filler_topics": [
+        "how to descale a kettle"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 20,
+      "timestamp": "2026-02-25T08:15:00Z",
+      "events": [],
+      "filler_topics": [
+        "choosing a birthday gift budget",
+        "drafting a polite email to decline an invitation"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 21,
+      "timestamp": "2026-02-26T16:15:00Z",
+      "events": [],
+      "filler_topics": [
+        "setting up a password manager",
+        "brainstorming names for a team project"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 22,
+      "timestamp": "2026-02-27T12:00:00Z",
+      "events": [],
+      "filler_topics": [
+        "a short poem for a coworker's farewell card",
+        "comparing two phone plans"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 23,
+      "timestamp": "2026-02-28T16:30:00Z",
+      "events": [
+        {
+          "type": "restate",
+          "event_id": "s0_p0_s23_e0",
+          "fact_id": "f15",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e3",
+          "alias_used": "my partner",
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        },
+        {
+          "type": "alias_bridge",
+          "event_id": "s0_p0_s23_e1",
+          "fact_id": null,
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e3",
+          "alias_used": null,
+          "antecedent_alias": null,
+          "bridge_aliases": [
+            "Jess",
+            "my partner"
+          ]
+        }
+      ],
+      "filler_topics": [
+        "choosing a houseplant"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 24,
+      "timestamp": "2026-03-03T17:15:00Z",
+      "events": [
+        {
+          "type": "change",
+          "event_id": "s0_p0_s24_e0",
+          "fact_id": "f02",
+          "supersedes": "f01",
+          "mention_old": false,
+          "entity_id": null,
+          "alias_used": null,
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        }
+      ],
+      "filler_topics": [
+        "a recipe for leftover rice"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 25,
+      "timestamp": "2026-03-04T21:30:00Z",
+      "events": [
+        {
+          "type": "restate",
+          "event_id": "s0_p0_s25_e0",
+          "fact_id": "f15",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": "e3",
+          "alias_used": "Jess",
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        }
+      ],
+      "filler_topics": [
+        "setting up a password manager"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 26,
+      "timestamp": "2026-03-05T14:00:00Z",
+      "events": [
+        {
+          "type": "restate",
+          "event_id": "s0_p0_s26_e0",
+          "fact_id": "f02",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": null,
+          "alias_used": null,
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        }
+      ],
+      "filler_topics": [
+        "how compound interest works"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 27,
+      "timestamp": "2026-03-06T09:15:00Z",
+      "events": [],
+      "filler_topics": [
+        "what to pack for a rainy weekend",
+        "getting better sleep"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 28,
+      "timestamp": "2026-03-08T20:00:00Z",
+      "events": [
+        {
+          "type": "restate",
+          "event_id": "s0_p0_s28_e0",
+          "fact_id": "f07",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": null,
+          "alias_used": null,
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        }
+      ],
+      "filler_topics": [
+        "planning a budget spreadsheet"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 29,
+      "timestamp": "2026-03-10T11:15:00Z",
+      "events": [
+        {
+          "type": "change",
+          "event_id": "s0_p0_s29_e0",
+          "fact_id": "f14",
+          "supersedes": "f13",
+          "mention_old": true,
+          "entity_id": "e2",
+          "alias_used": "my colleague",
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        }
+      ],
+      "filler_topics": [
+        "a recipe for leftover rice"
+      ]
+    },
+    {
+      "persona_id": "s0_p0",
+      "session": 30,
+      "timestamp": "2026-03-14T12:00:00Z",
+      "events": [
+        {
+          "type": "change",
+          "event_id": "s0_p0_s30_e0",
+          "fact_id": "f03",
+          "supersedes": "f02",
+          "mention_old": true,
+          "entity_id": null,
+          "alias_used": null,
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        },
+        {
+          "type": "restate",
+          "event_id": "s0_p0_s30_e1",
+          "fact_id": "f07",
+          "supersedes": null,
+          "mention_old": false,
+          "entity_id": null,
+          "alias_used": null,
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        },
+        {
+          "type": "change",
+          "event_id": "s0_p0_s30_e2",
+          "fact_id": "f12",
+          "supersedes": "f11",
+          "mention_old": false,
+          "entity_id": "e2",
+          "alias_used": "Priya",
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        },
+        {
+          "type": "change",
+          "event_id": "s0_p0_s30_e3",
+          "fact_id": "f16",
+          "supersedes": "f15",
+          "mention_old": false,
+          "entity_id": "e3",
+          "alias_used": "Jessica",
+          "antecedent_alias": null,
+          "bridge_aliases": []
+        }
+      ],
+      "filler_topics": [
+        "brainstorming names for a team project"
+      ]
+    }
+  ]
+}

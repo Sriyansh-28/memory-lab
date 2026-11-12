@@ -1,0 +1,332 @@
+{
+  "schema_version": 1,
+  "persona_id": "s0_p2",
+  "seed": 0,
+  "user": {
+    "name": "Lucy",
+    "occupation": "pharmacist",
+    "city": "Montreal"
+  },
+  "entities": [
+    {
+      "entity_id": "e1",
+      "type": "person",
+      "canonical_name": "Rajesh",
+      "relation": "colleague",
+      "relation_aliases": [
+        "my coworker",
+        "my colleague"
+      ],
+      "name_aliases": [
+        "Rajesh",
+        "Raj"
+      ],
+      "pronoun": "he"
+    },
+    {
+      "entity_id": "e2",
+      "type": "person",
+      "canonical_name": "Isabella",
+      "relation": "sister",
+      "relation_aliases": [
+        "my sister"
+      ],
+      "name_aliases": [
+        "Isabella",
+        "Bella"
+      ],
+      "pronoun": "she"
+    },
+    {
+      "entity_id": "e3",
+      "type": "person",
+      "canonical_name": "Nikhil",
+      "relation": "best friend",
+      "relation_aliases": [
+        "my best friend"
+      ],
+      "name_aliases": [
+        "Nikhil",
+        "Nik"
+      ],
+      "pronoun": "he"
+    }
+  ],
+  "facts": [
+    {
+      "fact_id": "f01",
+      "chain_id": "user:commute",
+      "subject": "user",
+      "attribute": "commute",
+      "value": "car",
+      "cardinality": "single",
+      "surface_forms": [
+        "car",
+        "driving"
+      ],
+      "valid_from_session": 12,
+      "valid_to_session": null,
+      "supersedes": null,
+      "superseded_by": null
+    },
+    {
+      "fact_id": "f02",
+      "chain_id": "user:diet",
+      "subject": "user",
+      "attribute": "diet",
+      "value": "pescatarian",
+      "cardinality": "single",
+      "surface_forms": [
+        "pescatarian",
+        "fish but no meat"
+      ],
+      "valid_from_session": 5,
+      "valid_to_session": null,
+      "supersedes": null,
+      "superseded_by": null
+    },
+    {
+      "fact_id": "f03",
+      "chain_id": "user:vacation",
+      "subject": "user",
+      "attribute": "vacation",
+      "value": "beach",
+      "cardinality": "single",
+      "surface_forms": [
+        "beach",
+        "seaside",
+        "coast"
+      ],
+      "valid_from_session": 5,
+      "valid_to_session": null,
+      "supersedes": null,
+      "superseded_by": null
+    },
+    {
+      "fact_id": "f04",
+      "chain_id": "user:music",
+      "subject": "user",
+      "attribute": "music",
+      "value": "lo-fi",
+      "cardinality": "single",
+      "surface_forms": [
+        "lo-fi",
+        "lofi",
+        "lo fi"
+      ],
+      "valid_from_session": 11,
+      "valid_to_session": null,
+      "supersedes": null,
+      "superseded_by": null
+    },
+    {
+      "fact_id": "f05",
+      "chain_id": "user:meeting_time",
+      "subject": "user",
+      "attribute": "meeting_time",
+      "value": "evening",
+      "cardinality": "single",
+      "surface_forms": [
+        "evening",
+        "evenings",
+        "after work",
+        "end of the day"
+      ],
+      "valid_from_session": 5,
+      "valid_to_session": 27,
+      "supersedes": null,
+      "superseded_by": "f06"
+    },
+    {
+      "fact_id": "f06",
+      "chain_id": "user:meeting_time",
+      "subject": "user",
+      "attribute": "meeting_time",
+      "value": "morning",
+      "cardinality": "single",
+      "surface_forms": [
+        "morning",
+        "mornings",
+        "before noon",
+        "early in the day"
+      ],
+      "valid_from_session": 27,
+      "valid_to_session": null,
+      "supersedes": "f05",
+      "superseded_by": null
+    },
+    {
+      "fact_id": "f07",
+      "chain_id": "user:drink",
+      "subject": "user",
+      "attribute": "drink",
+      "value": "espresso",
+      "cardinality": "single",
+      "surface_forms": [
+        "espresso",
+        "espressos"
+      ],
+      "valid_from_session": 2,
+      "valid_to_session": 14,
+      "supersedes": null,
+      "superseded_by": "f08"
+    },
+    {
+      "fact_id": "f08",
+      "chain_id": "user:drink",
+      "subject": "user",
+      "attribute": "drink",
+      "value": "masala chai",
+      "cardinality": "single",
+      "surface_forms": [
+        "masala chai",
+        "chai"
+      ],
+      "valid_from_session": 14,
+      "valid_to_session": 24,
+      "supersedes": "f07",
+      "superseded_by": "f09"
+    },
+    {
+      "fact_id": "f09",
+      "chain_id": "user:drink",
+      "subject": "user",
+      "attribute": "drink",
+      "value": "green tea",
+      "cardinality": "single",
+      "surface_forms": [
+        "green tea"
+      ],
+      "valid_from_session": 24,
+      "valid_to_session": null,
+      "supersedes": "f08",
+      "superseded_by": null
+    },
+    {
+      "fact_id": "f10",
+      "chain_id": "e1:hobby",
+      "subject": "e1",
+      "attribute": "hobby",
+      "value": "rock climbing",
+      "cardinality": "single",
+      "surface_forms": [
+        "rock climbing",
+        "climbing",
+        "bouldering"
+      ],
+      "valid_from_session": 8,
+      "valid_to_session": 28,
+      "supersedes": null,
+      "superseded_by": "f11"
+    },
+    {
+      "fact_id": "f11",
+      "chain_id": "e1:hobby",
+      "subject": "e1",
+      "attribute": "hobby",
+      "value": "chess",
+      "cardinality": "single",
+      "surface_forms": [
+        "chess"
+      ],
+      "valid_from_session": 28,
+      "valid_to_session": null,
+      "supersedes": "f10",
+      "superseded_by": null
+    },
+    {
+      "fact_id": "f12",
+      "chain_id": "e1:city",
+      "subject": "e1",
+      "attribute": "city",
+      "value": "Edinburgh",
+      "cardinality": "single",
+      "surface_forms": [
+        "edinburgh"
+      ],
+      "valid_from_session": 8,
+      "valid_to_session": 30,
+      "supersedes": null,
+      "superseded_by": "f13"
+    },
+    {
+      "fact_id": "f13",
+      "chain_id": "e1:city",
+      "subject": "e1",
+      "attribute": "city",
+      "value": "Toronto",
+      "cardinality": "single",
+      "surface_forms": [
+        "toronto"
+      ],
+      "valid_from_session": 30,
+      "valid_to_session": null,
+      "supersedes": "f12",
+      "superseded_by": null
+    },
+    {
+      "fact_id": "f14",
+      "chain_id": "e2:city",
+      "subject": "e2",
+      "attribute": "city",
+      "value": "Toronto",
+      "cardinality": "single",
+      "surface_forms": [
+        "toronto"
+      ],
+      "valid_from_session": 11,
+      "valid_to_session": null,
+      "supersedes": null,
+      "superseded_by": null
+    },
+    {
+      "fact_id": "f15",
+      "chain_id": "e2:job",
+      "subject": "e2",
+      "attribute": "job",
+      "value": "software engineer",
+      "cardinality": "single",
+      "surface_forms": [
+        "software engineer",
+        "developer",
+        "programmer"
+      ],
+      "valid_from_session": 6,
+      "valid_to_session": null,
+      "supersedes": null,
+      "superseded_by": null
+    },
+    {
+      "fact_id": "f16",
+      "chain_id": "e3:job",
+      "subject": "e3",
+      "attribute": "job",
+      "value": "teacher",
+      "cardinality": "single",
+      "surface_forms": [
+        "teacher",
+        "teaching"
+      ],
+      "valid_from_session": 5,
+      "valid_to_session": null,
+      "supersedes": null,
+      "superseded_by": null
+    },
+    {
+      "fact_id": "f17",
+      "chain_id": "e3:allergy",
+      "subject": "e3",
+      "attribute": "allergy",
+      "value": "shellfish",
+      "cardinality": "single",
+      "surface_forms": [
+        "shellfish",
+        "shrimp"
+      ],
+      "valid_from_session": 17,
+      "valid_to_session": null,
+      "supersedes": null,
+      "superseded_by": null
+    }
+  ]
+}

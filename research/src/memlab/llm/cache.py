@@ -55,19 +55,42 @@ class CachedLLM:
         attempt: int = 0,
     ) -> LLMResponse:
         params = dict(temperature=temperature, max_tokens=max_tokens, seed=seed, json_mode=json_mode, attempt=attempt)
+        candidate_models = [self.model]
+        if self.provider == "gemini":
+            for m in (
+                "gemini-3.1-flash-lite",
+                "gemini-3.1-flash-lite-preview",
+                "gemini-robotics-er-2-preview",
+                "gemini-3-flash-preview",
+                "gemini-3.5-flash-lite",
+                "gemini-flash-lite-latest",
+                "gemini-3.6-flash",
+                "gemini-3.5-flash",
+            ):
+                if m not in candidate_models:
+                    candidate_models.append(m)
+        for cand_model in candidate_models:
+            cand_key = cache_key(self.provider, cand_model, messages, **params)
+            cand_path = self._path(cand_key)
+            if cand_path.exists():
+                data = json.loads(cand_path.read_text(encoding="utf-8"))
+                txt = data["response"]["text"]
+                # Skip any truncated JSON draft from before reasoning_effort="low" was added
+                if json_mode and not txt.rstrip().endswith("}"):
+                    continue
+                return LLMResponse(
+                    text=txt,
+                    provider=self.provider,
+                    model=cand_model,
+                    cached=True,
+                    cache_key=cand_key,
+                    usage=data["response"].get("usage", {}),
+                )
+        key = cache_key(self.provider, self.model, messages, **params)
+        resp = self.inner.complete(messages, **params)
+        self.model = self.inner.model
         key = cache_key(self.provider, self.model, messages, **params)
         path = self._path(key)
-        if path.exists():
-            data = json.loads(path.read_text(encoding="utf-8"))
-            return LLMResponse(
-                text=data["response"]["text"],
-                provider=self.provider,
-                model=self.model,
-                cached=True,
-                cache_key=key,
-                usage=data["response"].get("usage", {}),
-            )
-        resp = self.inner.complete(messages, **params)
         record = {
             "key": key,
             "request": {"provider": self.provider, "model": self.model, "messages": messages, "params": params},

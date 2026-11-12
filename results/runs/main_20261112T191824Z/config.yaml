@@ -1,0 +1,48 @@
+name: main
+publishable: true
+seeds:
+- 0
+systems:
+- none
+- full_history
+- episodic_rag
+- consolidated_graph
+sim:
+  n_personas: 2
+  n_sessions: 30
+  n_user_attributes: 6
+  n_people: 3
+  attributes_per_person: 2
+  change_fraction: 0.35
+  double_change_fraction: 0.25
+  distractor_fraction: 0.2
+  min_change_gap: 3
+  max_restates_per_version: 2
+  turns_min: 6
+  turns_max: 10
+  start_date: '2026-01-05'
+  temperature: 0.8
+  max_tokens: 2048
+  max_realization_attempts: 3
+memory:
+  budget_tokens: 4000
+  rag_chunk_turns: 4
+  rag_chunk_overlap: 1
+  rag_top_k: 8
+  rag_candidates: 50
+  rrf_k: 60
+  embedding_model: BAAI/bge-small-en-v1.5
+  graph_include_history: true
+  graph_max_facts: 60
+  extract_max_tokens: 2048
+probes:
+  checkpoints:
+  - -1
+answer:
+  temperature: 0.0
+  max_tokens: 200
+scoring:
+  judge_temperature: 0.0
+  judge_max_tokens: 300
+  judge_sample_size: 50
+  judge_sample_seed: 12345
