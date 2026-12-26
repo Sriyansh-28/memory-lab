@@ -40,7 +40,9 @@ Allowed predicates (use these exact names whenever applicable):
 Rules:
 - Extract only facts stated or confirmed by the USER.
 - When the user says a preference or fact has changed, emit ONLY the new current value with negated=false (the graph store automatically marks the old fact as superseded).
-- When two aliases refer to the same person (e.g. "my sister Priya"), include an entry in alias_links.`;
+- When two aliases refer to the same person (e.g. "my sister Priya"), include an entry in alias_links.
+- Set matches_existing only when it is the same person, including under a nickname. Sharing a role is not enough: two coworkers with different names are two separate entities.
+- For a predicate outside the allowed list, earlier values are kept. If the user says a new value replaces an old one, also emit the old value with negated=true.`;
 
 export async function POST(req: NextRequest) {
   const contentLength = Number(req.headers.get("content-length") || "0");

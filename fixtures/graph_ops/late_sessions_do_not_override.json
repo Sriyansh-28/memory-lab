@@ -1,0 +1,231 @@
+{
+  "name": "late_sessions_do_not_override",
+  "steps": [
+    {
+      "session_id": "s10",
+      "timestamp": "2026-03-10T09:00:00Z",
+      "extraction": {
+        "entities": [],
+        "alias_links": [],
+        "facts": [
+          {
+            "subject": "user",
+            "predicate": "lives_in",
+            "object": "Paris",
+            "negated": false
+          }
+        ]
+      }
+    },
+    {
+      "session_id": "s20",
+      "timestamp": "2026-03-20T09:00:00Z",
+      "extraction": {
+        "entities": [],
+        "alias_links": [],
+        "facts": [
+          {
+            "subject": "user",
+            "predicate": "lives_in",
+            "object": "Rome",
+            "negated": false
+          },
+          {
+            "subject": "user",
+            "predicate": "follows_diet",
+            "object": "vegan",
+            "negated": false
+          }
+        ]
+      }
+    },
+    {
+      "session_id": "s05",
+      "timestamp": "2026-03-05T09:00:00Z",
+      "extraction": {
+        "entities": [],
+        "alias_links": [],
+        "facts": [
+          {
+            "subject": "user",
+            "predicate": "lives_in",
+            "object": "Oslo",
+            "negated": false
+          },
+          {
+            "subject": "user",
+            "predicate": "follows_diet",
+            "object": "vegan",
+            "negated": false
+          }
+        ]
+      }
+    },
+    {
+      "session_id": "s15",
+      "timestamp": "2026-03-15T09:00:00Z",
+      "extraction": {
+        "entities": [],
+        "alias_links": [],
+        "facts": [
+          {
+            "subject": "user",
+            "predicate": "lives_in",
+            "object": "Lima",
+            "negated": false
+          },
+          {
+            "subject": "user",
+            "predicate": "follows_diet",
+            "object": "vegan",
+            "negated": true
+          }
+        ]
+      }
+    },
+    {
+      "session_id": "s12",
+      "timestamp": "2026-03-12T09:00:00Z",
+      "extraction": {
+        "entities": [],
+        "alias_links": [],
+        "facts": [
+          {
+            "subject": "user",
+            "predicate": "lives_in",
+            "object": "Paris",
+            "negated": false
+          }
+        ]
+      }
+    },
+    {
+      "session_id": "s25",
+      "timestamp": "2026-03-25T09:00:00Z",
+      "extraction": {
+        "entities": [],
+        "alias_links": [],
+        "facts": [
+          {
+            "subject": "user",
+            "predicate": "lives_in",
+            "object": "Rome",
+            "negated": false
+          }
+        ]
+      }
+    },
+    {
+      "session_id": "s22",
+      "timestamp": "2026-03-22T09:00:00Z",
+      "extraction": {
+        "entities": [],
+        "alias_links": [],
+        "facts": [
+          {
+            "subject": "user",
+            "predicate": "lives_in",
+            "object": "Cairo",
+            "negated": false
+          }
+        ]
+      }
+    }
+  ],
+  "expected": {
+    "entities": [
+      {
+        "id": "n0",
+        "type": "user",
+        "canonical": "user",
+        "aliases": [
+          "user"
+        ],
+        "first_seen": "2026-03-10T09:00:00Z",
+        "last_seen": "2026-03-25T09:00:00Z"
+      }
+    ],
+    "facts": [
+      {
+        "id": "x1",
+        "subject": "n0",
+        "predicate": "lives_in",
+        "object": "Paris",
+        "cardinality": "single",
+        "status": "superseded",
+        "valid_from": "2026-03-10T09:00:00Z",
+        "valid_to": "2026-03-15T09:00:00Z",
+        "superseded_by": "x5",
+        "source_session": "s10",
+        "last_confirmed": "2026-03-12T09:00:00Z"
+      },
+      {
+        "id": "x2",
+        "subject": "n0",
+        "predicate": "lives_in",
+        "object": "Rome",
+        "cardinality": "single",
+        "status": "current",
+        "valid_from": "2026-03-20T09:00:00Z",
+        "valid_to": null,
+        "superseded_by": null,
+        "source_session": "s20",
+        "last_confirmed": "2026-03-25T09:00:00Z"
+      },
+      {
+        "id": "x3",
+        "subject": "n0",
+        "predicate": "follows_diet",
+        "object": "vegan",
+        "cardinality": "single",
+        "status": "current",
+        "valid_from": "2026-03-05T09:00:00Z",
+        "valid_to": null,
+        "superseded_by": null,
+        "source_session": "s20",
+        "last_confirmed": "2026-03-20T09:00:00Z"
+      },
+      {
+        "id": "x4",
+        "subject": "n0",
+        "predicate": "lives_in",
+        "object": "Oslo",
+        "cardinality": "single",
+        "status": "superseded",
+        "valid_from": "2026-03-05T09:00:00Z",
+        "valid_to": "2026-03-10T09:00:00Z",
+        "superseded_by": "x1",
+        "source_session": "s05",
+        "last_confirmed": "2026-03-05T09:00:00Z"
+      },
+      {
+        "id": "x5",
+        "subject": "n0",
+        "predicate": "lives_in",
+        "object": "Lima",
+        "cardinality": "single",
+        "status": "superseded",
+        "valid_from": "2026-03-15T09:00:00Z",
+        "valid_to": "2026-03-20T09:00:00Z",
+        "superseded_by": "x2",
+        "source_session": "s15",
+        "last_confirmed": "2026-03-15T09:00:00Z"
+      },
+      {
+        "id": "x6",
+        "subject": "n0",
+        "predicate": "lives_in",
+        "object": "Cairo",
+        "cardinality": "single",
+        "status": "superseded",
+        "valid_from": "2026-03-22T09:00:00Z",
+        "valid_to": "2026-03-25T09:00:00Z",
+        "superseded_by": "x2",
+        "source_session": "s22",
+        "last_confirmed": "2026-03-22T09:00:00Z"
+      }
+    ],
+    "merges": [],
+    "redirects": {}
+  }
+}

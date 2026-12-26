@@ -16,13 +16,19 @@ Rules (mirrored in web/lib/graph.ts and verified by fixtures/graph_ops/*.json):
   - `redirects[absorbed.id] = surviving.id` (transitively flattened).
   - A `GraphMerge` record is appended.
   - Merging a node with itself is a no-op (idempotent).
+- Relational aliases ("my coworker") are weak evidence, because several people can share a role:
+  - A shared relational alias only identifies two nodes if their proper names are compatible
+    (`names_compatible`: equal, one contained in the other, or a common nickname) or if one side has
+    no proper name yet. Otherwise the people stay separate and each keeps the alias.
+  - A relational alias held by several nodes refers to the most recently seen one.
+  - Shared proper names, `matches_existing` ids, and links between two proper names always identify.
 """
 
 from __future__ import annotations
 
 import re
 
-from memlab.schemas import EntityType, ExtractedEntity, GraphEntity, GraphMerge, GraphState
+from memlab.schemas import AliasLink, EntityType, ExtractedEntity, GraphEntity, GraphMerge, GraphState
 
 USER_NODE_ID = "n0"
 USER_ALIASES = ("user", "i", "me", "myself")
@@ -70,26 +76,32 @@ def resolve_redirect(state: GraphState, entity_id: str) -> str:
     return cur
 
 
+def _entities_with_alias(state: GraphState, alias: str) -> list[GraphEntity]:
+    """All entities known by `alias`, most recently seen first (ties: newest id first)."""
+    norm = normalize_alias(alias)
+    if not norm:
+        return []
+    found = [e for e in state.entities if any(normalize_alias(a) == norm for a in (e.canonical, *e.aliases))]
+    return sorted(found, key=lambda e: (e.last_seen, _entity_num(e.id)), reverse=True)
+
+
+def _find_entity_by_id(state: GraphState, entity_id: str) -> GraphEntity | None:
+    target_id = resolve_redirect(state, entity_id.strip())
+    return next((e for e in state.entities if e.id == target_id), None)
+
+
 def find_entity_by_alias(state: GraphState, alias: str) -> GraphEntity | None:
     norm = normalize_alias(alias)
     if not norm:
         return None
     if norm in USER_ALIASES:
-        for e in state.entities:
-            if e.id == USER_NODE_ID:
-                return e
+        return _find_entity_by_id(state, USER_NODE_ID)
     # Also support direct node id lookup (or redirected node id)
-    target_id = resolve_redirect(state, alias.strip())
-    for e in state.entities:
-        if e.id == target_id:
-            return e
-    for e in state.entities:
-        if normalize_alias(e.canonical) == norm:
-            return e
-        for a in e.aliases:
-            if normalize_alias(a) == norm:
-                return e
-    return None
+    by_id = _find_entity_by_id(state, alias)
+    if by_id is not None:
+        return by_id
+    holders = _entities_with_alias(state, alias)
+    return holders[0] if holders else None
 
 
 def _add_aliases(entity: GraphEntity, new_aliases: list[str]) -> None:
@@ -107,6 +119,66 @@ def _is_relational(name: str) -> bool:
     return normalize_alias(name).startswith("my ")
 
 
+def _proper_names(names: list[str]) -> list[str]:
+    return [n for n in names if normalize_alias(n) and not _is_relational(n)]
+
+
+# Common English nicknames that are not contained in the full name ("Liz" in "Elizabeth" needs no entry).
+_NICKNAMES: dict[str, tuple[str, ...]] = {
+    "andrew": ("drew", "andy"),
+    "anthony": ("tony",),
+    "catherine": ("kate", "katie", "cathy"),
+    "charles": ("charlie", "chuck"),
+    "edward": ("ed", "ted", "ned"),
+    "elizabeth": ("betty", "lizzie", "libby"),
+    "james": ("jim", "jimmy", "jamie"),
+    "jennifer": ("jenny",),
+    "john": ("jack", "johnny"),
+    "katherine": ("kate", "katie", "kathy"),
+    "lawrence": ("larry",),
+    "margaret": ("maggie", "meg", "peggy"),
+    "michael": ("mike", "mikey"),
+    "richard": ("rick", "dick"),
+    "robert": ("bob", "bobby", "robbie"),
+    "stephen": ("steve",),
+    "steven": ("steve",),
+    "susan": ("suzie",),
+    "theodore": ("ted", "teddy"),
+    "william": ("bill", "billy", "willie"),
+}
+
+
+def _tokens_compatible(a: str, b: str) -> bool:
+    short, full = sorted((a, b), key=len)
+    if not short or full.startswith(short) or (len(short) >= 3 and short in full):
+        return True
+    return b in _NICKNAMES.get(a, ()) or a in _NICKNAMES.get(b, ())
+
+
+def names_compatible(names_a: list[str], names_b: list[str]) -> bool:
+    """Could these name lists describe one person? Unnamed ("my coworker") is compatible with anyone."""
+    proper_a, proper_b = _proper_names(names_a), _proper_names(names_b)
+    if not proper_a or not proper_b:
+        return True
+
+    def tokens(name: str) -> list[str]:
+        return normalize_alias(name).replace(".", "").split(" ")
+
+    return any(
+        all(_tokens_compatible(x, y) for x, y in zip(tokens(a), tokens(b), strict=False))
+        for a in proper_a
+        for b in proper_b
+    )
+
+
+def _compatible_holder(state: GraphState, alias: str, names: list[str]) -> GraphEntity | None:
+    """Most recently seen entity with `alias` whose proper names do not contradict `names`."""
+    return next(
+        (e for e in _entities_with_alias(state, alias) if names_compatible(names, [e.canonical, *e.aliases])),
+        None,
+    )
+
+
 def upsert_entity(
     state: GraphState,
     name: str,
@@ -116,17 +188,29 @@ def upsert_entity(
     matches_existing: str | None = None,
 ) -> GraphEntity:
     ensure_user_node(state, timestamp)
-    all_candidates = [c for c in ([matches_existing, name, *aliases] if matches_existing else [name, *aliases]) if c]
+    names = [name, *aliases]
+    all_candidates = [c for c in [matches_existing, *names] if c]
     if any(normalize_alias(c) in USER_ALIASES for c in all_candidates):
         return ensure_user_node(state, timestamp)
 
     matched_nodes: list[GraphEntity] = []
-    seen_ids: set[str] = set()
-    for cand in all_candidates:
-        found = find_entity_by_alias(state, cand)
-        if found is not None and found.id != USER_NODE_ID and found.id not in seen_ids:
+
+    def add_match(found: GraphEntity | None) -> None:
+        if found is not None and found.id != USER_NODE_ID and all(found.id != m.id for m in matched_nodes):
             matched_nodes.append(found)
-            seen_ids.add(found.id)
+
+    # Strong evidence first: an explicit node id, then proper names
+    if matches_existing:
+        add_match(_find_entity_by_id(state, matches_existing))
+        if not matched_nodes and _entity_num(matches_existing.strip()) == 10**9:
+            names.append(matches_existing)  # the model gave a name instead of an id
+    for cand in _proper_names(names):
+        add_match(find_entity_by_alias(state, cand))
+    # Weak evidence: a relational alias only matches someone whose proper names do not contradict
+    for cand in names:
+        if _is_relational(cand):
+            known = [*names, *(a for m in matched_nodes for a in (m.canonical, *m.aliases))]
+            add_match(_compatible_holder(state, cand, known))
 
     if not matched_nodes:
         state.counters.entity += 1
@@ -210,8 +294,27 @@ def apply_alias_link(state: GraphState, alias: str, same_as: str, timestamp: str
     if normalize_alias(a_clean) in USER_ALIASES or normalize_alias(b_clean) in USER_ALIASES:
         return None
 
-    ent_a = find_entity_by_alias(state, a_clean)
-    ent_b = find_entity_by_alias(state, b_clean)
+    # Resolve proper names first, then relational aliases among people compatible with that name
+    a_rel, b_rel = _is_relational(a_clean), _is_relational(b_clean)
+    ent_a = find_entity_by_alias(state, a_clean) if not a_rel or b_rel else None
+    ent_b = find_entity_by_alias(state, b_clean) if not b_rel or a_rel else None
+    if a_rel and not b_rel:
+        ent_a = _compatible_holder(state, a_clean, [b_clean, *([ent_b.canonical, *ent_b.aliases] if ent_b else [])])
+    elif b_rel and not a_rel:
+        ent_b = _compatible_holder(state, b_clean, [a_clean, *([ent_a.canonical, *ent_a.aliases] if ent_a else [])])
+    elif a_rel and b_rel and ent_a is not None and ent_b is not None:
+        # "my coworker" = "my best friend": pick the most recent pair that can be one person
+        ent_a, ent_b = next(
+            (
+                (x, y)
+                for x in _entities_with_alias(state, a_clean)
+                for y in _entities_with_alias(state, b_clean)
+                if names_compatible([x.canonical, *x.aliases], [y.canonical, *y.aliases])
+            ),
+            (None, None),
+        )
+        if ent_a is None:
+            return None
 
     if ent_a is not None and ent_b is not None:
         merged = merge_entities(state, ent_a.id, ent_b.id, timestamp, reason="alias_assertion")
@@ -238,19 +341,41 @@ def resolve_extracted_entities(
     state: GraphState,
     entities: list[ExtractedEntity],
     timestamp: str,
+    alias_links: list[AliasLink] | None = None,
 ) -> dict[str, str]:
     """Upsert extracted entities and return a map from `ref` (and aliases) to resolved entity id."""
-    ref_map: dict[str, str] = {"user": USER_NODE_ID}
+    linked_names: dict[str, list[str]] = {}
+    for link in alias_links or []:
+        for role, other in ((link.alias, link.same_as), (link.same_as, link.alias)):
+            if _is_relational(role) and _proper_names([other]):
+                linked_names.setdefault(normalize_alias(role), []).append(other)
+
+    refs: dict[str, str] = {"user": USER_NODE_ID}
+    by_alias: dict[str, str] = {}
     for item in entities:
+        name, aliases = item.name, list(item.aliases)
+        roles = [n for n in (name, *aliases) if _is_relational(n)]
+        if roles and not item.matches_existing and not _proper_names([name, *aliases]):
+            # "my coworker" is linked to "Carol" in this session, but is so far only known as Bob:
+            # resolve it as Carol instead of attaching Carol's facts to Bob.
+            hints = [h for r in roles for h in linked_names.get(normalize_alias(r), [])]
+            if (
+                hints
+                and any(_entities_with_alias(state, r) for r in roles)
+                and not any(_compatible_holder(state, r, hints) for r in roles)
+            ):
+                name, aliases = hints[0], [*roles, *hints[1:]]
         ent = upsert_entity(
             state,
-            name=item.name,
+            name=name,
             entity_type=item.type,
-            aliases=item.aliases,
+            aliases=aliases,
             timestamp=timestamp,
             matches_existing=item.matches_existing,
         )
         if item.ref:
-            ref_map[item.ref] = ent.id
-            ref_map[normalize_alias(item.ref)] = ent.id
-    return ref_map
+            refs[item.ref] = ent.id
+            refs[normalize_alias(item.ref)] = ent.id
+        for alias in (name, *aliases):
+            by_alias.setdefault(normalize_alias(alias), ent.id)
+    return {**by_alias, **refs}

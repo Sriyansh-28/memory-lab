@@ -1,0 +1,244 @@
+{
+  "name": "shared_role_distinct_people",
+  "steps": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-03-01T09:00:00Z",
+      "extraction": {
+        "entities": [
+          {
+            "ref": "e1",
+            "name": "Ana",
+            "type": "person",
+            "aliases": [
+              "Ana",
+              "my coworker"
+            ]
+          }
+        ],
+        "alias_links": [],
+        "facts": [
+          {
+            "subject": "e1",
+            "predicate": "lives_in",
+            "object": "Delhi",
+            "negated": false
+          }
+        ]
+      }
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-03-02T09:00:00Z",
+      "extraction": {
+        "entities": [
+          {
+            "ref": "e1",
+            "name": "Bob",
+            "type": "person",
+            "aliases": [
+              "Bob",
+              "my coworker"
+            ]
+          }
+        ],
+        "alias_links": [],
+        "facts": [
+          {
+            "subject": "e1",
+            "predicate": "lives_in",
+            "object": "Pune",
+            "negated": false
+          }
+        ]
+      }
+    },
+    {
+      "session_id": "s3",
+      "timestamp": "2026-03-03T09:00:00Z",
+      "extraction": {
+        "entities": [
+          {
+            "ref": "e1",
+            "name": "my coworker",
+            "type": "person",
+            "aliases": [
+              "my coworker"
+            ]
+          }
+        ],
+        "alias_links": [
+          {
+            "alias": "my coworker",
+            "same_as": "Carol"
+          }
+        ],
+        "facts": [
+          {
+            "subject": "e1",
+            "predicate": "lives_in",
+            "object": "Oslo",
+            "negated": false
+          },
+          {
+            "subject": "my coworker",
+            "predicate": "main_hobby",
+            "object": "chess",
+            "negated": false
+          }
+        ]
+      }
+    },
+    {
+      "session_id": "s4",
+      "timestamp": "2026-03-04T09:00:00Z",
+      "extraction": {
+        "entities": [],
+        "alias_links": [],
+        "facts": [
+          {
+            "subject": "my coworker",
+            "predicate": "works_as",
+            "object": "nurse",
+            "negated": false
+          },
+          {
+            "subject": "Ana",
+            "predicate": "works_as",
+            "object": "chef",
+            "negated": false
+          }
+        ]
+      }
+    }
+  ],
+  "expected": {
+    "entities": [
+      {
+        "id": "n0",
+        "type": "user",
+        "canonical": "user",
+        "aliases": [
+          "user"
+        ],
+        "first_seen": "2026-03-01T09:00:00Z",
+        "last_seen": "2026-03-04T09:00:00Z"
+      },
+      {
+        "id": "n1",
+        "type": "person",
+        "canonical": "Ana",
+        "aliases": [
+          "Ana",
+          "my coworker"
+        ],
+        "first_seen": "2026-03-01T09:00:00Z",
+        "last_seen": "2026-03-01T09:00:00Z"
+      },
+      {
+        "id": "n2",
+        "type": "person",
+        "canonical": "Bob",
+        "aliases": [
+          "Bob",
+          "my coworker"
+        ],
+        "first_seen": "2026-03-02T09:00:00Z",
+        "last_seen": "2026-03-02T09:00:00Z"
+      },
+      {
+        "id": "n3",
+        "type": "person",
+        "canonical": "Carol",
+        "aliases": [
+          "Carol",
+          "my coworker"
+        ],
+        "first_seen": "2026-03-03T09:00:00Z",
+        "last_seen": "2026-03-03T09:00:00Z"
+      }
+    ],
+    "facts": [
+      {
+        "id": "x1",
+        "subject": "n1",
+        "predicate": "lives_in",
+        "object": "Delhi",
+        "cardinality": "single",
+        "status": "current",
+        "valid_from": "2026-03-01T09:00:00Z",
+        "valid_to": null,
+        "superseded_by": null,
+        "source_session": "s1",
+        "last_confirmed": "2026-03-01T09:00:00Z"
+      },
+      {
+        "id": "x2",
+        "subject": "n2",
+        "predicate": "lives_in",
+        "object": "Pune",
+        "cardinality": "single",
+        "status": "current",
+        "valid_from": "2026-03-02T09:00:00Z",
+        "valid_to": null,
+        "superseded_by": null,
+        "source_session": "s2",
+        "last_confirmed": "2026-03-02T09:00:00Z"
+      },
+      {
+        "id": "x3",
+        "subject": "n3",
+        "predicate": "lives_in",
+        "object": "Oslo",
+        "cardinality": "single",
+        "status": "current",
+        "valid_from": "2026-03-03T09:00:00Z",
+        "valid_to": null,
+        "superseded_by": null,
+        "source_session": "s3",
+        "last_confirmed": "2026-03-03T09:00:00Z"
+      },
+      {
+        "id": "x4",
+        "subject": "n3",
+        "predicate": "main_hobby",
+        "object": "chess",
+        "cardinality": "single",
+        "status": "current",
+        "valid_from": "2026-03-03T09:00:00Z",
+        "valid_to": null,
+        "superseded_by": null,
+        "source_session": "s3",
+        "last_confirmed": "2026-03-03T09:00:00Z"
+      },
+      {
+        "id": "x5",
+        "subject": "n3",
+        "predicate": "works_as",
+        "object": "nurse",
+        "cardinality": "single",
+        "status": "current",
+        "valid_from": "2026-03-04T09:00:00Z",
+        "valid_to": null,
+        "superseded_by": null,
+        "source_session": "s4",
+        "last_confirmed": "2026-03-04T09:00:00Z"
+      },
+      {
+        "id": "x6",
+        "subject": "n1",
+        "predicate": "works_as",
+        "object": "chef",
+        "cardinality": "single",
+        "status": "current",
+        "valid_from": "2026-03-04T09:00:00Z",
+        "valid_to": null,
+        "superseded_by": null,
+        "source_session": "s4",
+        "last_confirmed": "2026-03-04T09:00:00Z"
+      }
+    ],
+    "merges": [],
+    "redirects": {}
+  }
+}

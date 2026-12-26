@@ -44,6 +44,10 @@ extract ONLY the NEW current value ("afternoon") with negated=false. The graph s
 value as superseded.
 - If the user refers to the same person by two aliases in the conversation (e.g. "my sister, Priya" or \
 "Priya (my sister)"), emit an entry in `alias_links` linking those two strings.
+- Set `matches_existing` only when it is the same person, including under a nickname. Sharing a role is not enough: \
+two coworkers with different names are two separate entities.
+- For a predicate outside the allowed list, earlier values are kept. If the user says a new value replaces an old one, \
+also emit the old value with negated=true.
 - Resolve pronouns ("she", "he", "they") to the person alias introduced earlier in the same conversation.
 """
 

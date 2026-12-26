@@ -71,7 +71,7 @@ All four systems implement `MemorySystem` (`ingest_session(session)`, `retrieve(
 - **`none`**: returns an empty memory context.
 - **`full_history`**: retains raw past sessions (newest sessions selected first until the token budget is reached, then rendered chronologically).
 - **`episodic_rag`**: splits sessions into timestamped 4-turn windows (overlap 1) and retrieves top-$k$ chunks using Okapi BM25 + dense embeddings (`BAAI/bge-small-en-v1.5`) fused via Reciprocal Rank Fusion ($\text{RRF}, k=60$).
-- **`consolidated_graph`**: after each session, extracts entities, alias links, and facts into a NetworkX `MultiDiGraph`. Deterministic rules (`resolve.py`, `supersede.py`) union-merge nodes connected by an alias link (re-pointing existing facts and reconciling conflicts by recency) and mark contradicted single-cardinality facts as `superseded` with `valid_from`, `valid_to`, and `superseded_by`. Retrieval matches entities mentioned in the query (across all known aliases) and formats `[CURRENT]` and `[SUPERSEDED]` facts ordered by recency.
+- **`consolidated_graph`**: after each session, extracts entities, alias links, and facts into a NetworkX `MultiDiGraph`. Deterministic rules (`resolve.py`, `supersede.py`) union-merge nodes connected by an alias link (re-pointing existing facts and reconciling conflicts by recency) and mark contradicted single-cardinality facts as `superseded` with `valid_from`, `valid_to`, and `superseded_by`. Recency follows session timestamps, not processing order; predicates outside the vocabulary accumulate instead of overwriting; and people who only share a role alias (`"my coworker"`) are merged only if their names are compatible. Retrieval matches entities mentioned in the query (across all known aliases) and formats `[CURRENT]` and `[SUPERSEDED]` facts ordered by recency.
 
 > **Note on `/demo` vs. `/research` retrieval:** The interactive web demo (`/demo` and `POST /api/chat`) runs in a stateless serverless environment and uses dependency-free Okapi BM25 in TypeScript for episode retrieval alongside the consolidated entity graph. The Python `/research` harness evaluates hybrid BM25 + dense embeddings fused with RRF for `episodic_rag`.
 
@@ -99,6 +99,8 @@ Published summary in [`results/main.json`](file:///e:/Resumes/Microsoft/Research
 | `full_history` | 0.3750 | 0.8750 | 1.0000 | 0.6250 | **0.6500** |
 | `episodic_rag` | **0.9375** | 0.8750 | 0.7500 | 0.3750 | **0.7750** |
 | `consolidated_graph` | 0.8750 | **1.0000** | **1.0000** | **0.8750** | **0.9250** |
+
+> These numbers were produced at commit `c33861c`, before later changes to the graph's entity-merge, supersession and extraction-prompt rules. Re-run the harness to measure the current code.
 
 ### Key Findings from the Harness Run
 1. **Overall accuracy:** `consolidated_graph` achieves the highest overall accuracy (**92.5%**), followed by `episodic_rag` (**77.5%**), `full_history` (**65.0%**), and `none` (**0.0%**).
@@ -142,7 +144,7 @@ uv sync --python 3.11
 # Install sentence-transformers for dense retrieval in episodic_rag
 uv sync --python 3.11 --extra dense
 
-# Run the offline unit test suite (20 tests: alias merging, supersession, shared fixtures, RRF, matcher, stats, cache)
+# Run the offline unit test suite (37 tests: alias merging, supersession, shared fixtures, RRF, matcher, stats, cache)
 uv run pytest
 uv run ruff check src tests
 ```

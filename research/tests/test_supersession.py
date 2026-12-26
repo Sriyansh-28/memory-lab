@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from itertools import permutations
+
 from memlab.memory.graph import apply_extraction, assert_fact, ensure_user_node, retrieve_from_graph
 from memlab.schemas import AliasLink, ExtractedEntity, ExtractedFact, Extraction, GraphState
 
@@ -84,3 +86,37 @@ def test_merge_reconciles_conflicting_single_valued_facts_by_recency() -> None:
     ctx = retrieve_from_graph(state, "Which city does Priya live in?")
     assert "[CURRENT as of 2026-01-08] Priya | lives_in: Lisbon" in ctx.text
     assert "[SUPERSEDED: DO NOT USE AS CURRENT" in ctx.text
+
+
+def test_current_fact_does_not_depend_on_processing_order() -> None:
+    said = [("Oslo", 1), ("Paris", 2), ("Oslo", 3), ("Rome", 4), ("Lima", 5)]
+    for order in permutations(said):
+        state = GraphState()
+        for city, day in order:
+            assert_fact(state, "n0", "lives_in", city, f"s{day}", f"2026-01-0{day}T09:00:00Z")
+        assert [f.object for f in state.facts if f.status == "current"] == ["Lima"], order
+        for f in state.facts:
+            if f.status == "superseded":
+                assert f.valid_to is not None and f.valid_from < f.valid_to, order
+                assert f.superseded_by in {g.id for g in state.facts}, order
+
+
+def test_stale_negation_does_not_retract_a_newer_statement() -> None:
+    state = GraphState()
+    fact = assert_fact(state, "n0", "likes", "coffee", "s2", "2026-01-05T09:00:00Z")
+    assert_fact(state, "n0", "likes", "coffee", "s1", "2026-01-02T09:00:00Z", negated=True)
+    assert fact is not None and fact.status == "current"
+
+
+def test_merge_keeps_the_most_recently_confirmed_value() -> None:
+    state = GraphState()
+    for alias, city, day in (("my sister", "Delhi", 1), ("Priya", "Pune", 5), ("my sister", "Delhi", 9)):
+        apply_extraction(
+            state,
+            Extraction(facts=[ExtractedFact(subject=alias, predicate="lives_in", object=city)]),
+            session_id=f"s{day}",
+            timestamp=f"2026-01-0{day}T09:00:00Z",
+        )
+    link = Extraction(alias_links=[AliasLink(alias="my sister", same_as="Priya")])
+    apply_extraction(state, link, session_id="s10", timestamp="2026-01-10T09:00:00Z")
+    assert [f.object for f in state.facts if f.status == "current"] == ["Delhi"]

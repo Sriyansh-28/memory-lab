@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from memlab.memory.graph import (
     USER_NODE_ID,
     apply_alias_link,
@@ -11,6 +13,7 @@ from memlab.memory.graph import (
     retrieve_from_graph,
     upsert_entity,
 )
+from memlab.memory.graph.resolve import names_compatible
 from memlab.schemas import AliasLink, ExtractedEntity, ExtractedFact, Extraction, GraphState
 
 
@@ -111,3 +114,44 @@ def test_query_by_alternate_alias_retrieves_merged_entity_facts() -> None:
     assert "n1" in ctx.trace["matched_entities"]
     assert "Thai" in ctx.text
     assert "Priya" in ctx.text
+
+
+@pytest.mark.parametrize(
+    ("a", "b", "same"),
+    [
+        ("Priya", "Pri", True),
+        ("Elizabeth", "Liz", True),
+        ("Margaret", "Maggie", True),
+        ("Priya", "Priya Sharma", True),
+        ("Ana", "Bob", False),
+        ("Mark", "Mary", False),
+        ("Priya Sharma", "Priya Patel", False),
+    ],
+)
+def test_names_compatible(a: str, b: str, same: bool) -> None:
+    assert names_compatible([a, "my coworker"], [b]) is same
+    assert names_compatible([b], [a, "my coworker"]) is same
+
+
+def test_unknown_matches_existing_id_is_ignored() -> None:
+    state = GraphState()
+    upsert_entity(state, "my sister", "person", ["my sister"], "2026-01-01T00:00:00Z")
+    upsert_entity(state, "Priya", "person", ["my sister"], "2026-01-02T00:00:00Z", matches_existing="n99")
+    people = [e for e in state.entities if e.id != USER_NODE_ID]
+    assert [(p.canonical, p.aliases) for p in people] == [("Priya", ["my sister", "Priya"])]
+
+
+def test_query_by_shared_role_returns_both_people() -> None:
+    state = GraphState()
+    for day, name, city in ((1, "Ana", "Delhi"), (2, "Bob", "Pune")):
+        apply_extraction(
+            state,
+            Extraction(
+                alias_links=[AliasLink(alias="my coworker", same_as=name)],
+                facts=[ExtractedFact(subject="my coworker", predicate="lives_in", object=city)],
+            ),
+            session_id=f"s{day}",
+            timestamp=f"2026-01-0{day}T10:00:00Z",
+        )
+    text = retrieve_from_graph(state, "Where does my coworker live?").text
+    assert "Ana | lives_in: Delhi" in text and "Bob | lives_in: Pune" in text

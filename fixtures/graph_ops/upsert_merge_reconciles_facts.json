@@ -1,0 +1,120 @@
+{
+  "name": "upsert_merge_reconciles_facts",
+  "steps": [
+    {
+      "session_id": "s1",
+      "timestamp": "2026-03-01T09:00:00Z",
+      "extraction": {
+        "entities": [],
+        "alias_links": [],
+        "facts": [
+          {
+            "subject": "my sister",
+            "predicate": "lives_in",
+            "object": "Delhi",
+            "negated": false
+          }
+        ]
+      }
+    },
+    {
+      "session_id": "s2",
+      "timestamp": "2026-03-02T09:00:00Z",
+      "extraction": {
+        "entities": [],
+        "alias_links": [],
+        "facts": [
+          {
+            "subject": "Priya",
+            "predicate": "lives_in",
+            "object": "Pune",
+            "negated": false
+          }
+        ]
+      }
+    },
+    {
+      "session_id": "s3",
+      "timestamp": "2026-03-03T09:00:00Z",
+      "extraction": {
+        "entities": [
+          {
+            "ref": "e1",
+            "name": "Priya",
+            "type": "person",
+            "aliases": [
+              "Priya",
+              "my sister"
+            ]
+          }
+        ],
+        "alias_links": [],
+        "facts": []
+      }
+    }
+  ],
+  "expected": {
+    "entities": [
+      {
+        "id": "n0",
+        "type": "user",
+        "canonical": "user",
+        "aliases": [
+          "user"
+        ],
+        "first_seen": "2026-03-01T09:00:00Z",
+        "last_seen": "2026-03-03T09:00:00Z"
+      },
+      {
+        "id": "n1",
+        "type": "person",
+        "canonical": "Priya",
+        "aliases": [
+          "my sister",
+          "Priya"
+        ],
+        "first_seen": "2026-03-01T09:00:00Z",
+        "last_seen": "2026-03-03T09:00:00Z"
+      }
+    ],
+    "facts": [
+      {
+        "id": "x1",
+        "subject": "n1",
+        "predicate": "lives_in",
+        "object": "Delhi",
+        "cardinality": "single",
+        "status": "superseded",
+        "valid_from": "2026-03-01T09:00:00Z",
+        "valid_to": "2026-03-02T09:00:00Z",
+        "superseded_by": "x2",
+        "source_session": "s1",
+        "last_confirmed": "2026-03-01T09:00:00Z"
+      },
+      {
+        "id": "x2",
+        "subject": "n1",
+        "predicate": "lives_in",
+        "object": "Pune",
+        "cardinality": "single",
+        "status": "current",
+        "valid_from": "2026-03-02T09:00:00Z",
+        "valid_to": null,
+        "superseded_by": null,
+        "source_session": "s2",
+        "last_confirmed": "2026-03-02T09:00:00Z"
+      }
+    ],
+    "merges": [
+      {
+        "from": "n2",
+        "into": "n1",
+        "at": "2026-03-03T09:00:00Z",
+        "reason": "shared_alias_in_upsert"
+      }
+    ],
+    "redirects": {
+      "n2": "n1"
+    }
+  }
+}

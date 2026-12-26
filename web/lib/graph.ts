@@ -79,8 +79,9 @@ export function canonicalPredicate(raw: string): string {
   return PREDICATE_SYNONYMS[key] ?? key;
 }
 
+/** Unlisted predicates are multi-valued: wrongly keeping two values is recoverable, discarding one is not. */
 export function cardinalityOf(predicate: string): "single" | "multi" {
-  return PREDICATE_CARDINALITY[canonicalPredicate(predicate)] ?? "single";
+  return PREDICATE_CARDINALITY[canonicalPredicate(predicate)] ?? "multi";
 }
 
 function collapseWs(s: string): string {
@@ -117,6 +118,60 @@ function isRelational(name: string): boolean {
   return normalizeAlias(name).startsWith("my ");
 }
 
+function properNames(names: string[]): string[] {
+  return names.filter((n) => normalizeAlias(n) && !isRelational(n));
+}
+
+// Common English nicknames that are not contained in the full name ("Liz" in "Elizabeth" needs no entry).
+const NICKNAMES = new Map<string, string[]>(Object.entries({
+  andrew: ["drew", "andy"],
+  anthony: ["tony"],
+  catherine: ["kate", "katie", "cathy"],
+  charles: ["charlie", "chuck"],
+  edward: ["ed", "ted", "ned"],
+  elizabeth: ["betty", "lizzie", "libby"],
+  james: ["jim", "jimmy", "jamie"],
+  jennifer: ["jenny"],
+  john: ["jack", "johnny"],
+  katherine: ["kate", "katie", "kathy"],
+  lawrence: ["larry"],
+  margaret: ["maggie", "meg", "peggy"],
+  michael: ["mike", "mikey"],
+  richard: ["rick", "dick"],
+  robert: ["bob", "bobby", "robbie"],
+  stephen: ["steve"],
+  steven: ["steve"],
+  susan: ["suzie"],
+  theodore: ["ted", "teddy"],
+  william: ["bill", "billy", "willie"],
+}));
+
+function tokensCompatible(a: string, b: string): boolean {
+  const [short, full] = a.length <= b.length ? [a, b] : [b, a];
+  if (full.startsWith(short) || (short.length >= 3 && full.includes(short))) return true;
+  return Boolean(NICKNAMES.get(a)?.includes(b) || NICKNAMES.get(b)?.includes(a));
+}
+
+/** Could these name lists describe one person? Unnamed ("my coworker") is compatible with anyone. */
+export function namesCompatible(namesA: string[], namesB: string[]): boolean {
+  const properA = properNames(namesA);
+  const properB = properNames(namesB);
+  if (properA.length === 0 || properB.length === 0) return true;
+  const tokens = (name: string) => normalizeAlias(name).replaceAll(".", "").split(" ");
+  return properA.some((a) =>
+    properB.some((b) => {
+      const tb = tokens(b);
+      return tokens(a)
+        .slice(0, tb.length)
+        .every((x, i) => tokensCompatible(x, tb[i]!));
+    })
+  );
+}
+
+function allNames(e: GraphEntity): string[] {
+  return [e.canonical, ...e.aliases];
+}
+
 export function ensureUserNode(state: GraphState, timestamp: string): GraphEntity {
   const existing = state.entities.find((e) => e.id === USER_NODE_ID);
   if (existing) {
@@ -147,23 +202,36 @@ export function resolveRedirect(state: GraphState, entityId: string): string {
   return cur;
 }
 
+/** All entities known by `alias`, most recently seen first (ties: newest id first). */
+function entitiesWithAlias(state: GraphState, alias: string): GraphEntity[] {
+  const norm = normalizeAlias(alias);
+  if (!norm) return [];
+  return state.entities
+    .filter((e) => allNames(e).some((a) => normalizeAlias(a) === norm))
+    .sort((a, b) =>
+      a.last_seen !== b.last_seen
+        ? a.last_seen < b.last_seen
+          ? 1
+          : -1
+        : entityNum(b.id) - entityNum(a.id)
+    );
+}
+
+function findEntityById(state: GraphState, entityId: string): GraphEntity | null {
+  const targetId = resolveRedirect(state, entityId.trim());
+  return state.entities.find((e) => e.id === targetId) ?? null;
+}
+
 export function findEntityByAlias(state: GraphState, alias: string): GraphEntity | null {
   const norm = normalizeAlias(alias);
   if (!norm) return null;
-  if (USER_ALIASES.has(norm)) {
-    return state.entities.find((e) => e.id === USER_NODE_ID) ?? null;
-  }
-  const targetId = resolveRedirect(state, alias.trim());
-  const byId = state.entities.find((e) => e.id === targetId);
-  if (byId) return byId;
+  if (USER_ALIASES.has(norm)) return findEntityById(state, USER_NODE_ID);
+  return findEntityById(state, alias) ?? entitiesWithAlias(state, alias)[0] ?? null;
+}
 
-  for (const e of state.entities) {
-    if (normalizeAlias(e.canonical) === norm) return e;
-    for (const a of e.aliases) {
-      if (normalizeAlias(a) === norm) return e;
-    }
-  }
-  return null;
+/** Most recently seen entity with `alias` whose proper names do not contradict `names`. */
+function compatibleHolder(state: GraphState, alias: string, names: string[]): GraphEntity | null {
+  return entitiesWithAlias(state, alias).find((e) => namesCompatible(names, allNames(e))) ?? null;
 }
 
 function addAliases(entity: GraphEntity, newAliases: string[]): void {
@@ -237,20 +305,31 @@ export function upsertEntity(
   matchesExisting?: string | null
 ): GraphEntity {
   ensureUserNode(state, timestamp);
-  const candidates = [matchesExisting, name, ...aliases].filter(
-    (c): c is string => Boolean(c && c.trim())
-  );
+  const names = [name, ...aliases].filter((c) => Boolean(c && c.trim()));
+  const candidates = matchesExisting ? [matchesExisting, ...names] : names;
   if (candidates.some((c) => USER_ALIASES.has(normalizeAlias(c)))) {
     return ensureUserNode(state, timestamp);
   }
 
   const matchedNodes: GraphEntity[] = [];
-  const seenIds = new Set<string>();
-  for (const cand of candidates) {
-    const found = findEntityByAlias(state, cand);
-    if (found && found.id !== USER_NODE_ID && !seenIds.has(found.id)) {
+  const addMatch = (found: GraphEntity | null): void => {
+    if (found && found.id !== USER_NODE_ID && !matchedNodes.some((m) => m.id === found.id)) {
       matchedNodes.push(found);
-      seenIds.add(found.id);
+    }
+  };
+
+  // Strong evidence first: an explicit node id, then proper names
+  if (matchesExisting) {
+    addMatch(findEntityById(state, matchesExisting));
+    if (matchedNodes.length === 0 && !/^n\d+$/.test(matchesExisting.trim())) {
+      names.push(matchesExisting); // the model gave a name instead of an id
+    }
+  }
+  for (const cand of properNames(names)) addMatch(findEntityByAlias(state, cand));
+  // Weak evidence: a relational alias only matches someone whose proper names do not contradict
+  for (const cand of names) {
+    if (isRelational(cand)) {
+      addMatch(compatibleHolder(state, cand, [...names, ...matchedNodes.flatMap(allNames)]));
     }
   }
 
@@ -297,8 +376,24 @@ export function applyAliasLink(
     return null;
   }
 
-  const entA = findEntityByAlias(state, aClean);
-  const entB = findEntityByAlias(state, bClean);
+  // Resolve proper names first, then relational aliases among people compatible with that name
+  const aRel = isRelational(aClean);
+  const bRel = isRelational(bClean);
+  let entA = !aRel || bRel ? findEntityByAlias(state, aClean) : null;
+  let entB = !bRel || aRel ? findEntityByAlias(state, bClean) : null;
+  if (aRel && !bRel) {
+    entA = compatibleHolder(state, aClean, [bClean, ...(entB ? allNames(entB) : [])]);
+  } else if (bRel && !aRel) {
+    entB = compatibleHolder(state, bClean, [aClean, ...(entA ? allNames(entA) : [])]);
+  } else if (aRel && bRel && entA && entB) {
+    // "my coworker" = "my best friend": pick the most recent pair that can be one person
+    const holdersB = entitiesWithAlias(state, bClean);
+    const pair = entitiesWithAlias(state, aClean)
+      .flatMap((x) => holdersB.map((y) => [x, y] as const))
+      .find(([x, y]) => namesCompatible(allNames(x), allNames(y)));
+    if (!pair) return null;
+    [entA, entB] = pair;
+  }
 
   if (entA && entB) {
     const merged = mergeEntities(state, entA.id, entB.id, timestamp, "alias_assertion");
@@ -325,6 +420,26 @@ export function applyAliasLink(
   return upsertEntity(state, canonical, "person", [aClean, bClean], timestamp);
 }
 
+/** Shorten superseded facts whose validity ran past `timestamp`, where `fact` now takes over. */
+function endEarlierFacts(history: GraphFact[], fact: GraphFact, timestamp: string): void {
+  for (const old of history) {
+    if (
+      old !== fact &&
+      old.status === "superseded" &&
+      old.last_confirmed <= timestamp &&
+      old.valid_to !== null &&
+      old.valid_to > timestamp
+    ) {
+      old.valid_to = timestamp;
+      old.superseded_by = fact.id;
+    }
+  }
+}
+
+/**
+ * Record what the user said at `timestamp`. Sessions may be processed out of order, so recency is
+ * decided by timestamps: an older statement never replaces or retracts a newer one.
+ */
 export function assertFact(
   state: GraphState,
   subjectId: string,
@@ -341,13 +456,18 @@ export function assertFact(
   if (!pred || !normObj) return null;
   const card = cardinalityOf(pred);
 
-  const active = state.facts.filter(
-    (f) => f.subject === resolvedSubj && f.predicate === pred && f.status === "current"
+  // Multi-valued objects are independent, so only the same object's history matters for them
+  const history = state.facts.filter(
+    (f) =>
+      f.subject === resolvedSubj &&
+      f.predicate === pred &&
+      (card === "single" || normalizeObject(f.object) === normObj)
   );
+  const active = history.filter((f) => f.status === "current");
 
   if (negated) {
     for (const f of active) {
-      if (normalizeObject(f.object) === normObj) {
+      if (normalizeObject(f.object) === normObj && f.last_confirmed <= timestamp) {
         f.status = "retracted";
         f.valid_to = timestamp;
       }
@@ -355,11 +475,32 @@ export function assertFact(
     return null;
   }
 
-  for (const f of active) {
-    if (normalizeObject(f.object) === normObj) {
-      if (timestamp > f.last_confirmed) f.last_confirmed = timestamp;
-      return f;
-    }
+  // Already known to hold at `timestamp`: confirm it
+  const known = [...active, ...history.filter((f) => f.status !== "current")].find(
+    (f) =>
+      normalizeObject(f.object) === normObj &&
+      f.valid_from <= timestamp &&
+      (f.status === "current" || (f.valid_to !== null && timestamp < f.valid_to))
+  );
+  if (known) {
+    if (timestamp > known.last_confirmed) known.last_confirmed = timestamp;
+    return known;
+  }
+
+  // The next statement after `timestamp`, if this session is being processed late
+  const statedAfter = (f: GraphFact): string =>
+    f.valid_from > timestamp ? f.valid_from : f.last_confirmed;
+  let newer: GraphFact | null = null;
+  for (const f of history) {
+    const at = statedAfter(f);
+    if (at <= timestamp) continue;
+    const best = newer ? statedAfter(newer) : null;
+    if (!newer || at < best! || (at === best && factNum(f.id) < factNum(newer.id))) newer = f;
+  }
+  if (newer && normalizeObject(newer.object) === normObj) {
+    newer.valid_from = timestamp;
+    endEarlierFacts(history, newer, timestamp);
+    return newer;
   }
 
   state.counters.fact += 1;
@@ -369,14 +510,16 @@ export function assertFact(
     predicate: pred,
     object: cleanObj,
     cardinality: card,
-    status: "current",
+    status: newer ? "superseded" : "current",
     valid_from: timestamp,
-    valid_to: null,
-    superseded_by: null,
+    valid_to: newer ? statedAfter(newer) : null,
+    superseded_by: newer ? newer.id : null,
     source_session: sessionId,
     last_confirmed: timestamp,
   };
-  if (card === "single") {
+  if (card === "single" && newer) {
+    endEarlierFacts(history, newFact, timestamp);
+  } else if (card === "single") {
     for (const old of active) {
       old.status = "superseded";
       old.valid_to = timestamp;
@@ -389,8 +532,7 @@ export function assertFact(
 
 export function reconcileFactsAfterMerge(
   state: GraphState,
-  subjectId: string,
-  timestamp: string
+  subjectId: string
 ): void {
   const resolvedSubj = resolveRedirect(state, subjectId);
   const byPred = new Map<string, GraphFact[]>();
@@ -430,16 +572,22 @@ export function reconcileFactsAfterMerge(
         if (dup.valid_from < winner.valid_from) {
           winner.valid_from = dup.valid_from;
         }
+        if (dup.last_confirmed > winner.last_confirmed) {
+          winner.last_confirmed = dup.last_confirmed;
+        }
       }
       survivors.push(winner);
     }
 
     if (cardinalityOf(pred) === "single" && survivors.length > 1) {
-      survivors.sort(compareFacts);
+      survivors.sort(
+        (a, b) => a.last_confirmed.localeCompare(b.last_confirmed) || compareFacts(a, b)
+      );
       const newest = survivors[survivors.length - 1]!;
       for (const older of survivors.slice(0, -1)) {
         older.status = "superseded";
-        older.valid_to = newest.valid_from || timestamp;
+        older.valid_to =
+          newest.valid_from >= older.valid_from ? newest.valid_from : newest.last_confirmed;
         older.superseded_by = newest.id;
       }
     }
@@ -494,13 +642,48 @@ export function applyExtraction(
     state.facts.filter((f) => f.status === "superseded").map((f) => f.id)
   );
 
+  // Role aliases tied to a proper name in this session, e.g. "my coworker" -> ["Carol"]
+  const linkedNames = new Map<string, string[]>();
+  for (const { alias, same_as } of extraction.alias_links) {
+    for (const [role, other] of [[alias, same_as], [same_as, alias]] as const) {
+      if (isRelational(role) && properNames([other]).length > 0) {
+        const key = normalizeAlias(role);
+        linkedNames.set(key, [...(linkedNames.get(key) ?? []), other]);
+      }
+    }
+  }
+
   const refMap = new Map<string, string>([["user", USER_NODE_ID]]);
+  const aliasMap = new Map<string, string>();
+  const noteAlias = (alias: string, id: string): void => {
+    const key = normalizeAlias(alias);
+    if (!aliasMap.has(key)) aliasMap.set(key, id);
+  };
   for (const item of extraction.entities) {
+    let { name, aliases } = item;
+    const roles = [name, ...aliases].filter(isRelational);
+    if (
+      roles.length > 0 &&
+      !item.matches_existing &&
+      properNames([name, ...aliases]).length === 0
+    ) {
+      // "my coworker" is linked to "Carol" in this session, but is so far only known as Bob:
+      // resolve it as Carol instead of attaching Carol's facts to Bob.
+      const hints = roles.flatMap((r) => linkedNames.get(normalizeAlias(r)) ?? []);
+      if (
+        hints.length > 0 &&
+        roles.some((r) => entitiesWithAlias(state, r).length > 0) &&
+        !roles.some((r) => compatibleHolder(state, r, hints))
+      ) {
+        name = hints[0]!;
+        aliases = [...roles, ...hints.slice(1)];
+      }
+    }
     const ent = upsertEntity(
       state,
-      item.name,
+      name,
       item.type,
-      item.aliases,
+      aliases,
       timestamp,
       item.matches_existing
     );
@@ -508,15 +691,24 @@ export function applyExtraction(
       refMap.set(item.ref, ent.id);
       refMap.set(normalizeAlias(item.ref), ent.id);
     }
+    for (const alias of [name, ...aliases]) noteAlias(alias, ent.id);
   }
 
   const touchedSubjects = new Set<string>();
   for (const link of extraction.alias_links) {
     const merged = applyAliasLink(state, link.alias, link.same_as, timestamp);
-    if (merged) touchedSubjects.add(merged.id);
+    if (merged) {
+      touchedSubjects.add(merged.id);
+      noteAlias(link.alias, merged.id);
+      noteAlias(link.same_as, merged.id);
+    }
+  }
+  // Entity upserts can merge nodes too, not only alias links
+  for (const m of state.merges.slice(prevMergeCount)) {
+    touchedSubjects.add(resolveRedirect(state, m.into));
   }
   for (const sid of touchedSubjects) {
-    reconcileFactsAfterMerge(state, sid, timestamp);
+    reconcileFactsAfterMerge(state, sid);
   }
 
   for (const ef of extraction.facts) {
@@ -530,6 +722,8 @@ export function applyExtraction(
       subjId = resolveRedirect(state, refMap.get(raw)!);
     } else if (refMap.has(norm)) {
       subjId = resolveRedirect(state, refMap.get(norm)!);
+    } else if (aliasMap.has(norm)) {
+      subjId = resolveRedirect(state, aliasMap.get(norm)!);
     } else {
       const found = findEntityByAlias(state, raw);
       subjId = found ? found.id : upsertEntity(state, raw, "person", [raw], timestamp).id;

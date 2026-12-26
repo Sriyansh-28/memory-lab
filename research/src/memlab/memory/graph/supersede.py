@@ -3,17 +3,21 @@
 Rules (mirrored in web/lib/graph.ts and verified by fixtures/graph_ops/*.json):
 - Each fact has `(subject, predicate, object, cardinality, status)`.
 - Object comparison is case-insensitive and whitespace-normalized (`normalize_object`).
+- `timestamp` is when the user said it. Sessions may be processed out of order, so recency is decided
+  by timestamps and never by processing order.
+- Restating an object that is already known for that time creates no duplicate: it updates
+  `last_confirmed` (or moves `valid_from` back if the restatement is older).
 - For `single` cardinality on `(subject, predicate)`:
-  - If an active (`status == "current"`) fact already has the same normalized `object`, we do NOT
-    create a duplicate; we update its `last_confirmed = max(last_confirmed, timestamp)`.
-  - If one or more active facts have a different `object`, a new `current` fact is created and all
-    prior active facts on `(subject, predicate)` are marked `status = "superseded"`,
-    `valid_to = timestamp`, `superseded_by = new_fact.id`.
-  - If `negated=True` is passed for a `single` or `multi` fact, any active matching fact on
-    `(subject, predicate, object)` is marked `status = "retracted"`, `valid_to = timestamp`.
+  - A different object that is at least as recent as everything known becomes `current`, and prior
+    active facts are marked `superseded` with `valid_to = timestamp`, `superseded_by = new_fact.id`.
+  - A different object from an older session is recorded directly as `superseded` by the next newer
+    fact, and never replaces the current one.
+- `negated=True` marks the active matching fact `retracted` with `valid_to = timestamp`, unless that
+  fact was stated or confirmed after `timestamp`. (A negation that arrives before the older statement
+  it refers to leaves no record, so that statement is still accepted.)
 - After an entity merge re-points facts from `drop_id` to `keep_id`, `reconcile_facts_after_merge`
   ensures at most one active fact per `(keep_id, single_predicate)` by keeping the one with the
-  latest `(valid_from, last_confirmed, id)` and superseding older ones.
+  latest `(last_confirmed, valid_from, id)` and superseding older ones.
 """
 
 from __future__ import annotations
@@ -33,6 +37,12 @@ from memlab.memory.graph.resolve import (
 from memlab.schemas import ExtractedFact, Extraction, GraphFact, GraphState
 
 _WS = re.compile(r"\s+")
+
+
+def _fact_num(fact_id: str) -> int:
+    if fact_id.startswith("x") and fact_id[1:].isdigit():
+        return int(fact_id[1:])
+    return 0
 
 
 def normalize_object(value: str) -> str:
@@ -61,6 +71,20 @@ def _resolve_subject_id(
     return created.id
 
 
+def _end_earlier_facts(history: list[GraphFact], fact: GraphFact, timestamp: str) -> None:
+    """Shorten superseded facts whose validity ran past `timestamp`, where `fact` now takes over."""
+    for old in history:
+        if (
+            old is not fact
+            and old.status == "superseded"
+            and old.last_confirmed <= timestamp
+            and old.valid_to is not None
+            and old.valid_to > timestamp
+        ):
+            old.valid_to = timestamp
+            old.superseded_by = fact.id
+
+
 def assert_fact(
     state: GraphState,
     subject_id: str,
@@ -79,19 +103,46 @@ def assert_fact(
         return None
     card = cardinality_of(pred)
 
-    active = [f for f in state.facts if f.subject == subject_id and f.predicate == pred and f.status == "current"]
+    # Multi-valued objects are independent, so only the same object's history matters for them
+    history = [
+        f
+        for f in state.facts
+        if f.subject == subject_id
+        and f.predicate == pred
+        and (card == "single" or normalize_object(f.object) == norm_obj)
+    ]
+    active = [f for f in history if f.status == "current"]
 
     if negated:
         for f in active:
-            if normalize_object(f.object) == norm_obj:
+            if normalize_object(f.object) == norm_obj and f.last_confirmed <= timestamp:
                 f.status = "retracted"
                 f.valid_to = timestamp
         return None
 
-    for f in active:
-        if normalize_object(f.object) == norm_obj:
+    # Already known to hold at `timestamp`: confirm it
+    for f in sorted(history, key=lambda x: x.status != "current"):
+        if (
+            normalize_object(f.object) == norm_obj
+            and f.valid_from <= timestamp
+            and (f.status == "current" or (f.valid_to is not None and timestamp < f.valid_to))
+        ):
             f.last_confirmed = max(f.last_confirmed, timestamp)
             return f
+
+    # The next statement after `timestamp`, if this session is being processed late
+    def stated_after(f: GraphFact) -> str:
+        return f.valid_from if f.valid_from > timestamp else f.last_confirmed
+
+    newer = min(
+        (f for f in history if stated_after(f) > timestamp),
+        key=lambda f: (stated_after(f), _fact_num(f.id)),
+        default=None,
+    )
+    if newer is not None and normalize_object(newer.object) == norm_obj:
+        newer.valid_from = timestamp
+        _end_earlier_facts(history, newer, timestamp)
+        return newer
 
     state.counters.fact += 1
     new_fact = GraphFact(
@@ -100,29 +151,26 @@ def assert_fact(
         predicate=pred,
         object=clean_obj,
         cardinality=card,
-        status="current",
+        status="current" if newer is None else "superseded",
         valid_from=timestamp,
-        valid_to=None,
-        superseded_by=None,
+        valid_to=None if newer is None else stated_after(newer),
+        superseded_by=None if newer is None else newer.id,
         source_session=session_id,
         last_confirmed=timestamp,
     )
     if card == "single":
-        for old in active:
-            old.status = "superseded"
-            old.valid_to = timestamp
-            old.superseded_by = new_fact.id
+        if newer is None:
+            for old in active:
+                old.status = "superseded"
+                old.valid_to = timestamp
+                old.superseded_by = new_fact.id
+        else:
+            _end_earlier_facts(history, new_fact, timestamp)
     state.facts.append(new_fact)
     return new_fact
 
 
-def _fact_num(fact_id: str) -> int:
-    if fact_id.startswith("x") and fact_id[1:].isdigit():
-        return int(fact_id[1:])
-    return 0
-
-
-def reconcile_facts_after_merge(state: GraphState, subject_id: str, timestamp: str) -> None:
+def reconcile_facts_after_merge(state: GraphState, subject_id: str) -> None:
     subject_id = resolve_redirect(state, subject_id)
     by_pred: dict[str, list[GraphFact]] = {}
     for f in state.facts:
@@ -145,14 +193,15 @@ def reconcile_facts_after_merge(state: GraphState, subject_id: str, timestamp: s
                 dup.valid_to = winner.valid_from
                 dup.superseded_by = winner.id
                 winner.valid_from = min(winner.valid_from, dup.valid_from)
+                winner.last_confirmed = max(winner.last_confirmed, dup.last_confirmed)
             survivors.append(winner)
 
         if cardinality_of(pred) == "single" and len(survivors) > 1:
-            survivors.sort(key=lambda x: (x.valid_from, x.last_confirmed, _fact_num(x.id)))
+            survivors.sort(key=lambda x: (x.last_confirmed, x.valid_from, _fact_num(x.id)))
             newest = survivors[-1]
             for older in survivors[:-1]:
                 older.status = "superseded"
-                older.valid_to = newest.valid_from or timestamp
+                older.valid_to = newest.valid_from if newest.valid_from >= older.valid_from else newest.last_confirmed
                 older.superseded_by = newest.id
 
 
@@ -166,14 +215,19 @@ def apply_extraction(
     from memlab.memory.graph.resolve import apply_alias_link, resolve_extracted_entities
 
     ensure_user_node(state, timestamp)
-    ref_map = resolve_extracted_entities(state, extraction.entities, timestamp)
+    n_merges = len(state.merges)
+    ref_map = resolve_extracted_entities(state, extraction.entities, timestamp, extraction.alias_links)
     touched_subjects: set[str] = set()
     for link in extraction.alias_links:
         merged = apply_alias_link(state, link.alias, link.same_as, timestamp)
         if merged is not None:
             touched_subjects.add(merged.id)
+            ref_map.setdefault(normalize_alias(link.alias), merged.id)
+            ref_map.setdefault(normalize_alias(link.same_as), merged.id)
+    # Entity upserts can merge nodes too, not only alias links
+    touched_subjects.update(resolve_redirect(state, m.into) for m in state.merges[n_merges:])
     for sid in touched_subjects:
-        reconcile_facts_after_merge(state, sid, timestamp)
+        reconcile_facts_after_merge(state, sid)
 
     for ef in extraction.facts:
         subj_id = _resolve_subject_id(state, ef.subject, ref_map, timestamp)

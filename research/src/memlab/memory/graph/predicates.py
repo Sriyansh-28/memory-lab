@@ -3,6 +3,8 @@
 This vocabulary is shared by Python (`research`) and TypeScript (`web/lib/graph.ts`).
 Single-valued predicates supersede prior active facts on the same (subject, predicate) when
 a new object is asserted; multi-valued predicates accumulate unless explicitly negated.
+Predicates outside this vocabulary are multi-valued: wrongly keeping two values is recoverable,
+wrongly discarding one is not. The extractor retracts replaced values with `negated=true`.
 """
 
 from __future__ import annotations
@@ -73,4 +75,4 @@ def canonical_predicate(raw: str) -> str:
 
 
 def cardinality_of(predicate: str) -> Literal["single", "multi"]:
-    return PREDICATE_CARDINALITY.get(canonical_predicate(predicate), "single")
+    return PREDICATE_CARDINALITY.get(canonical_predicate(predicate), "multi")
